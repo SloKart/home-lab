@@ -1,0 +1,33 @@
+<network>
+  <name>ovs-lab</name>
+  <forward mode='bridge'/>
+  <bridge name='ovs-lab'/>
+  <virtualport type='openvswitch'/>
+
+  <!-- OPNsense 802.1Q Trunk (VLANs 10, 20, 30, 99) -->
+  <portgroup name='trunk'>
+    <vlan trunk='yes'>
+      <tag id='10'/>
+      <tag id='20'/>
+      <tag id='30'/>
+      <tag id='99'/>
+    </vlan>
+  </portgroup>
+
+  <!-- Access Portgroups -->
+  <portgroup name='mgmt' default='yes'>
+    <vlan><tag id='10'/></vlan>
+  </portgroup>
+  <portgroup name='corp'>
+    <vlan><tag id='20'/></vlan>
+  </portgroup>
+  <portgroup name='dmz'>
+    <vlan><tag id='30'/></vlan>
+  </portgroup>
+  <portgroup name='attack'>
+    <vlan><tag id='99'/></vlan>
+  </portgroup>
+
+  <!-- Promiscuous SPAN Destination for Security Onion -->
+  <portgroup name='span'/>
+</network>
