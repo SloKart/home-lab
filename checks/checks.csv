@@ -1,0 +1,12 @@
+time,host,check,result
+2026-01-10T09:00:00Z,desk-01,dns,OK
+2026-01-10T09:00:00Z,desk-01,http-ip,OK
+2026-01-10T09:01:00Z,desk-01,dns,FAIL
+2026-01-10T09:01:00Z,desk-01,http-ip,OK
+2026-01-10T09:01:00Z,desk-02,dns,OK
+2026-01-10T09:02:00Z,desk-01,dns,FAIL
+2026-01-10T09:02:00Z,desk-02,http-ip,FAIL
+2026-01-10T09:03:00Z,desk-01,dns,OK
+2026-01-10T09:03:00Z,desk-02,dns,OK
+2026-01-10T09:04:00Z,desk-01,dns,FAIL
+2026-01-10T09:04:00Z,desk-02,http-ip,OK
