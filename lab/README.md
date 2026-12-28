@@ -1,6 +1,12 @@
 # Fedora KVM lab | First boot to first ticket
 
-**Build status:** Configuration and offline tests only. Use virt-manager's **QEMU/KVM system** connection (`qemu:///system`). All changes below are confined to a new lab. Use a disposable environment if this host already runs important VMs. A virtual network is not a malware sandbox.
+**First milestone completed · December 27, 2026**
+
+I deployed Active Directory and DNS on Windows Server 2025, enrolled a Windows 11 workstation and verified computer trust after reboot. [Read the deployment log](03-windows-ad-gpo/domain-join.md) for the steps I used and the remaining SYSVOL check.
+
+The instructions below cover the full planned environment. For a new build, follow the sequence below. For an existing domain, skip the forest creation step. Review the current configuration before applying any provisioning template.
+
+Use virt-manager's **QEMU/KVM system** connection (`qemu:///system`). All changes below are confined to a new lab. Use a disposable environment if this host already runs important VMs. A virtual network is not a malware sandbox.
 
 ## 1. Inventory before changing anything
 
