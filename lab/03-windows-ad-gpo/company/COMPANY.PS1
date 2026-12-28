@@ -1,0 +1,165 @@
+# Windows PowerShell 5.1. For a disposable lab DC only.
+[CmdletBinding()]
+param([ValidateSet('Preview','Apply','Verify','Transfer','Return','Disable')][string]$Mode='Preview')
+$ErrorActionPreference='Stop'
+$staff=@(Import-Csv (Join-Path $PSScriptRoot 'STAFF.CSV'))
+$departments=@('Executive','HR','Finance','IT','Engineering','Operations')
+$pilots=@('sk.hr','sk.finance')
+$policy='SK Demo - user screen lock'
+$label='SK Demo Company'
+$folder='C:\SK-Demo'
+$script='SK-Drive.cmd'
+$rootName='SK-Demo'
+function Confirm-Action($word) {
+    if ((Read-Host "Type $word to continue") -cne $word) { throw 'Canceled.' }
+}
+function Assert-Plan {
+    if ($staff.Count -ne 30 -or @($staff.Sam | Sort-Object -Unique).Count -ne 30) { throw 'Check roster.' }
+    foreach ($u in $staff) {
+        if ($u.Sam -notmatch '^sk\.[a-z]{2,15}$' -or $u.Dept -notin $departments) { throw 'Unexpected roster entry.' }
+    }
+    foreach ($d in $departments) {
+        if ($d -notin $staff.Dept) { throw "Empty department $d" }
+    }
+    if (($staff | Where-Object Sam -eq 'sk.hr').Dept -ne 'HR' -or ($staff | Where-Object Sam -eq 'sk.finance').Dept -ne 'Finance') { throw 'Missing pilots.' }
+}
+function New-LabFolder($path,$sid) {
+    $item=New-Item -ItemType Directory -Path $path -ErrorAction Stop
+    $acl=New-Object System.Security.AccessControl.DirectorySecurity
+    $acl.SetAccessRuleProtection($true,$false)
+    foreach ($id in @('S-1-5-18','S-1-5-32-544',$sid)) {
+        if (!$id) { continue }
+        $level=if ($id -eq $sid) { 'Modify' } else { 'FullControl' }
+        $identity=[System.Security.Principal.SecurityIdentifier]::new($id)
+        $rule=[System.Security.AccessControl.FileSystemAccessRule]::new($identity,$level,'ContainerInherit,ObjectInherit','None','Allow')
+        $acl.AddAccessRule($rule)
+    }
+    Set-Acl -LiteralPath $item.FullName -AclObject $acl
+}
+function Get-Pilot {
+    $user=Get-ADUser 'sk.hr' -Properties Department,Description,MemberOf
+    if ($user.Description -ne $label -or !$user.DistinguishedName.EndsWith(",$root") -or $user.Department -notin @('HR','Finance')) { throw 'Unexpected pilot. Stop.' }
+    return $user
+}
+function Check-Company {
+    $users=@(Get-ADUser -Filter * -SearchBase $root -Properties Department,MemberOf,ScriptPath)
+    if ($users.Count -ne 30) { throw "Found $($users.Count) users. Inspect the partial build." }
+    foreach ($d in $departments) {
+        $g=Get-ADGroup "SK-G-$d"
+        $l=Get-ADGroup "SK-L-$d" -Properties Members
+        if ($g.DistinguishedName -notin $l.Members -or $l.Members.Count -ne 1) { throw "Check nesting for $d" }
+        $share=Get-SmbShare -Name "SK-$d"
+        if ($share.Path -ne "$folder\$d") { throw "Check share $d" }
+        foreach ($u in $users) {
+            if (($u.Department -eq $d) -ne ($g.DistinguishedName -in $u.MemberOf)) { throw "Check group for $($u.SamAccountName)" }
+        }
+    }
+    $enabled=@($users | Where-Object Enabled)
+    if (@($enabled | Where-Object SamAccountName -notin $pilots).Count -or 'sk.finance' -notin $enabled.SamAccountName) { throw 'Inspect enabled accounts.' }
+    if ($policy -notin (Get-GPInheritance -Target $root).GpoLinks.DisplayName) { throw 'GPO link missing.' }
+    if (!(Test-Path -LiteralPath $logon)) { throw 'Logon script missing.' }
+    $enabled | Format-Table SamAccountName,Department,Enabled
+    Write-Host 'Directory checks passed. Test real share access and policy from the workstation.'
+}
+Assert-Plan
+if ($env:COMPUTERNAME -ne 'DC01') { throw 'Run this on the lab DC01 only.' }
+Import-Module ActiveDirectory
+Import-Module GroupPolicy
+$domain=Get-ADDomain
+if ($domain.DNSRoot -ne 'ad.slokart.lab' -or $domain.NetBIOSName -ne 'SLOKART' -or @(Get-ADDomainController -Filter *).Count -ne 1) { throw 'Unexpected domain or multiple DCs.' }
+$base=$domain.DistinguishedName
+$root="OU=$rootName,$base"
+$logon=Join-Path (Get-SmbShare -Name NETLOGON).Path $script
+$policies=Join-Path (Get-SmbShare -Name SYSVOL).Path "$($domain.DNSRoot)\Policies"
+if (!(Test-Path $policies)) { throw 'SYSVOL Policies unavailable.' }
+$dcResult=dcdiag.exe /test:Advertising /test:SysVolCheck /test:NetLogons /q 2>&1
+if ($LASTEXITCODE -ne 0 -or $dcResult) { $dcResult; throw 'Investigate the DC checks first.' }
+if ($Mode -eq 'Verify') { Check-Company; return }
+if ($Mode -in @('Transfer','Return','Disable')) {
+    Check-Company
+    $u=Get-Pilot
+    if ($Mode -eq 'Disable') {
+        Write-Host 'Disable sk.hr. Existing sessions can persist. No automatic reactivation.'
+        Confirm-Action 'DISABLE'
+        Disable-ADAccount -Identity $u
+        Get-ADUser 'sk.hr' | Format-Table SamAccountName,Enabled
+        return
+    }
+    $from='HR'; $to='Finance'; $title='Finance Associate'
+    if ($Mode -eq 'Return') { $from='Finance'; $to='HR'; $title='HR Specialist' }
+    if (!$u.Enabled -or $u.Department -ne $from) { throw 'Unexpected starting role.' }
+    $old=Get-ADGroup "SK-G-$from"
+    $new=Get-ADGroup "SK-G-$to"
+    foreach ($group in @($old,$new)) {
+        if (!$group.DistinguishedName.EndsWith(",$root")) { throw 'Group outside demo.' }
+    }
+    Write-Host "Sign sk.hr out of Windows before moving from $from to $to."
+    Confirm-Action 'MOVE'
+    $id=$u.ObjectGUID
+    Remove-ADGroupMember -Identity $old -Members $u -Confirm:$false
+    Move-ADObject -Identity $id -TargetPath "OU=$to,$root"
+    Set-ADUser -Identity $id -Department $to -Title $title
+    Add-ADGroupMember -Identity $new -Members (Get-ADUser -Identity $id)
+    Check-Company
+    return
+}
+$staff | Group-Object Dept | Format-Table Name,Count
+Write-Host "Plan: $root. 30 standard users, 28 disabled, 12 groups, six shares on this lab DC."
+Write-Host 'Two enabled pilots: sk.hr and sk.finance. No admin grants. S: logon mapping.'
+Write-Host 'One 15-minute user screen saver lock policy scoped to the new OU only.'
+if ((Test-Path $folder) -or (Test-Path $logon) -or (Get-ADOrganizationalUnit -Filter "Name -eq 'SK-Demo'") -or ($policy -in (Get-GPO -All).DisplayName)) { throw 'Existing demo or name conflict. Use VERIFY or inspect manually.' }
+$names=@($staff.Sam)
+$shares=@(Get-SmbShare).Name
+foreach ($d in $departments) {
+    if ("SK-$d" -in $shares) { throw 'Share name collision.' }
+    $names+="SK-G-$d"; $names+="SK-L-$d"
+}
+foreach ($n in $names) {
+    $upn="$n@$($domain.DNSRoot)"
+    if (Get-ADObject -LDAPFilter "(|(sAMAccountName=$n)(userPrincipalName=$upn))") { throw "Name conflict: $n" }
+}
+if ($Mode -eq 'Preview') { Write-Host 'Preview passed. No changes made.'; return }
+Write-Host 'Use a backed-up disposable lab only. A failure can leave a partial build.'
+Confirm-Action 'BUILD'
+$secrets=@{}
+foreach ($sam in $pilots) {
+    $secrets[$sam]=Read-Host "New unique lab password for $sam" -AsSecureString
+    if ($secrets[$sam].Length -lt 14) { throw 'Use at least 14 characters.' }
+}
+New-ADOrganizationalUnit -Name $rootName -Path $base -Description $label -ProtectedFromAccidentalDeletion $true
+New-LabFolder $folder $null
+$admins=([System.Security.Principal.SecurityIdentifier]::new('S-1-5-32-544')).Translate([System.Security.Principal.NTAccount]).Value
+$map=@('@echo off','if exist S:\ exit /b 0')
+foreach ($d in $departments) {
+    New-ADOrganizationalUnit -Name $d -Path $root -ProtectedFromAccidentalDeletion $true
+    $g=New-ADGroup -Name "SK-G-$d" -SamAccountName "SK-G-$d" -GroupScope Global -GroupCategory Security -Path $root -PassThru
+    $l=New-ADGroup -Name "SK-L-$d" -SamAccountName "SK-L-$d" -GroupScope DomainLocal -GroupCategory Security -Path $root -PassThru
+    Add-ADGroupMember -Identity $l -Members $g
+    New-LabFolder "$folder\$d" $l.SID.Value
+    Set-Content -LiteralPath "$folder\$d\Welcome.txt" -Value "Fictional $d team workspace" -Encoding ASCII
+    $account="$($domain.NetBIOSName)\SK-L-$d"
+    New-SmbShare -Name "SK-$d" -Path "$folder\$d" -FullAccess $admins -ChangeAccess $account -FolderEnumerationMode AccessBased | Out-Null
+    $unc="\\$env:COMPUTERNAME\SK-$d"
+    $map+="if exist $unc\Welcome.txt net use S: $unc /persistent:no"
+}
+New-Item -Path $logon -ItemType File -Value (($map -join [Environment]::NewLine)+[Environment]::NewLine) | Out-Null
+foreach ($u in $staff) {
+    $first,$last=$u.Name.Split(' ',2)
+    $sam=$u.Sam
+    $params=@{Name=$u.Name;GivenName=$first;Surname=$last;DisplayName=$u.Name;SamAccountName=$sam;UserPrincipalName="$sam@$($domain.DNSRoot)";Department=$u.Dept;Title=$u.Title;Company='SloKart Technologies';Path="OU=$($u.Dept),$root";Description=$label;ScriptPath=$script;Enabled=$false}
+    $person=New-ADUser @params -PassThru
+    Add-ADGroupMember -Identity "SK-G-$($u.Dept)" -Members $person
+}
+$null=New-GPO -Name $policy
+$key='HKCU\Software\Policies\Microsoft\Windows\Control Panel\Desktop'
+foreach ($pair in @('ScreenSaveActive=1','ScreenSaverIsSecure=1','ScreenSaveTimeOut=900','SCRNSAVE.EXE=scrnsave.scr')) {
+    $k,$v=$pair.Split('=')
+    $null=Set-GPRegistryValue -Name $policy -Key $key -ValueName $k -Type String -Value $v
+}
+$null=New-GPLink -Name $policy -Target $root -LinkEnabled Yes
+foreach ($sam in $pilots) {
+    Set-ADAccountPassword -Identity $sam -NewPassword $secrets[$sam] -Reset
+    $secrets[$sam].Dispose()
+}
+foreach ($sam in $pilots) { Enable-ADAccount -Identity $sam }
+Check-Company
