@@ -1,29 +1,28 @@
 # Home lab | Jason Lang
 
-Linux troubleshooting, segmented KVM virtualization, network diagnostics, and security engineering tools. I keep observations, conclusions, infrastructure-as-code, and next verification checks separate so another engineer can pick up where I left off.
+I built a Windows Server 2025 Active Directory domain on Fedora KVM, automated Windows 11 enrollment with PowerShell, and verified workstation membership and the computer secure channel after reboot.
 
-> **Build in progress** · [Fedora + virt-manager quickstart](lab/README.md) · [Guest planner](lab/virtlab.py) · [Validation tests](lab/test_virtlab.py)
->
-> This is a proposed topology. Guest installation, routing, AD policy and live sensor visibility still require host verification.
+**[Read the deployment and troubleshooting log](lab/03-windows-ad-gpo/domain-join.md)** · [Enrollment automation](lab/03-windows-ad-gpo/ws01.py) · [Build guide](lab/README.md)
 
-| Start here | Focus | Evidence & Artifacts |
-| --- | --- | --- |
-| [Enterprise KVM Home Lab](#enterprise-kvm-home-lab) | Multi-VLAN SOC lab on Fedora KVM/QEMU + Open vSwitch | [Topology](#network-architecture--segmentation), [KVM/OVS](lab/01-virtualization-kvm/ovs-lab.xml), [OPNsense/WG](lab/02-network-firewall-vpn/README.md), [AD/GPO](lab/03-windows-ad-gpo/provision-ad-and-gpos.ps1), [Ansible](lab/04-linux-server-ansible/harden-dmz.yml), [SIEM/IR](lab/05-siem-and-ir/README.md) |
-| [USB device identification](#which-board-did-linux-detect) | Did Linux detect the board I meant to connect? | Two device IDs and a successful chip identification |
-| [Wi-Fi firmware](#why-start-below-networkmanager) | Why investigate the driver before changing network settings? | A kernel firmware error with an unresolved outcome |
-| [Service check exercise](#when-did-service-recover) | Which failures cleared, and which one stayed open? | [Python tool](checks/triage.py), [synthetic data](checks/checks.csv) and [six tests](checks/test_triage.py) |
+## Project highlights
 
-**Transparency note:** The first two troubleshooting cases are reconstructed from my own notes. The Python service check uses invented hosts and timestamps. The Enterprise KVM Home Lab section contains configuration templates, a guest planner and incident runbooks. Live screenshots, PCAP pivots, and execution logs will be added as each VM phase is brought online and verified. No production logs, private keys, or device serial numbers are included.
+| Project | What I worked on |
+| --- | --- |
+| [Windows domain deployment](lab/03-windows-ad-gpo/domain-join.md) | AD DS, DNS discovery, offline workstation enrollment and trust verification. SYSVOL access and Group Policy delivery still need testing. |
+| [Linux virtualization](lab/README.md) | Fedora, KVM/QEMU, libvirt, Open vSwitch and VM provisioning with Python. |
+| [USB device identification](#which-board-did-linux-detect) | Traced two device IDs and confirmed which chip Linux detected. |
+| [Wi-Fi firmware](#why-start-below-networkmanager) | Investigated a kernel firmware error. The outcome remains open. |
+| [Service recovery](#when-did-service-recover) | Used [Python](checks/triage.py) and [synthetic data](checks/checks.csv) to distinguish recovered services from an unresolved failure. |
 
----
+The Windows write-up records a hands-on deployment. The USB and Wi-Fi cases come from my troubleshooting notes. The service exercise uses fictional hosts and timestamps.
 
 ## Enterprise KVM Home Lab
 
-An isolated, multi-VLAN enterprise environment built for **Fedora KVM/QEMU (`libvirt` + Open vSwitch)** covering network segmentation, Windows Server 2025 Active Directory, hardened Linux administration, Ansible automation, Security Onion 3.1 SIEM monitoring, and offline forensic review.
+The first milestone was a working Windows domain. I used a virtual CD to deliver the enrollment scripts when clipboard sharing was unavailable. The next milestone is to verify that a standard user can read policy files and receive a Group Policy.
 
 ### Network Architecture & Segmentation
 
-FW01 routes four VLANs on a dedicated Open vSwitch bridge. Only FW01 has a NAT adapter, initially disconnected. SO01 uses a separate mirrored port for packet visibility. DFIR01 stays offline.
+**Target design.** The diagram and inventory below describe the full project plan. Firewall routing, VPN access, Linux hardening, security monitoring and forensic analysis are future work. The [deployment log](lab/03-windows-ad-gpo/domain-join.md) tracks completed work.
 
 ```mermaid
 flowchart TB
@@ -48,7 +47,7 @@ flowchart TB
     OVS -. "Mirrored Traffic (All VLANs)" .-> SPAN
 ```
 
-### Lab Inventory
+### Planned lab inventory
 
 | Hostname | Platform | Zone / IP | Primary Role |
 | --- | --- | --- | --- |
@@ -60,13 +59,13 @@ flowchart TB
 | **DFIR01** | Forensic ISO to verify | Offline | Evidence integrity and timeline review |
 | **KALI01** | Kali Linux | ATTACK / DHCP | Isolated Linux workstation, link down |
 
-### Lab Modules & Infrastructure-as-Code
+### Lab modules and implementation plans
 
-| Module | Demonstrates | Artifacts |
+| Module | Scope | Artifacts |
 | --- | --- | --- |
 | **01 — Virtualization & KVM** | Open vSwitch 802.1Q VLANs, optional SPAN mirroring, staged startup | [ovs-lab.xml](lab/01-virtualization-kvm/ovs-lab.xml), [qemu-span-hook.sh](lab/01-virtualization-kvm/qemu-span-hook.sh), [labctl.sh](lab/01-virtualization-kvm/labctl.sh) |
 | **02 — Firewall & VPN** | Zero-trust VLAN ruleset, WireGuard admin tunnel, VirtIO checksum troubleshooting | [Network & Firewall Guide](lab/02-network-firewall-vpn/README.md) |
-| **03 — Windows Server & AD** | AD DS promotion, DHCP, OU/RBAC design, Windows LAPS, Script Block & 4688 auditing | [provision-ad-and-gpos.ps1](lab/03-windows-ad-gpo/provision-ad-and-gpos.ps1) |
+| **03 — Windows Server & AD** | AD DS promotion, DHCP, OU/RBAC design, Windows LAPS, Script Block & 4688 auditing | [Domain join](lab/03-windows-ad-gpo/domain-join.md), [enrollment helper](lab/03-windows-ad-gpo/ws01.py), [provision-ad-and-gpos.ps1](lab/03-windows-ad-gpo/provision-ad-and-gpos.ps1) |
 | **04 — Linux Server & Ansible** | DMZ configuration (key-only SSH, UFW, `auditd`, Fail2ban, rsyslog) | [harden-dmz.yml](lab/04-linux-server-ansible/harden-dmz.yml) |
 | **05 — SIEM & Incident Response** | DNS and HTTP incident triage, offline evidence handoff | [SIEM & IR Runbook](lab/05-siem-and-ir/README.md) |
 
