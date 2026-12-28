@@ -24,7 +24,7 @@ claim of live deployment.
 ## Evidence boundary
 
 The current checkout contains prior live evidence for DC01/WS01 domain
-enrollment. The final offline regression is 97 tests (91 lab + 6 checks), and
+enrollment. The final offline regression is 98 tests (92 lab + 6 checks), and
 SK-Company-v14.iso has a verified SHA-256 sidecar. Company deployment, GPO
 delivery, FS01 migration, monitoring and recovery remain offline-tested or
 ready-for-deployment until an operator runs them in the isolated Windows lab

@@ -1,7 +1,9 @@
 """Validate and summarize the synthetic service desk and asset records."""
 import argparse
 import csv
+import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -58,15 +60,34 @@ def ticket_view(tickets_path=TICKETS, view='solution'):
     return fields, [{field: row[field] for field in fields} for row in rows]
 
 
+def metrics(tickets_path=TICKETS, assets_path=ASSETS):
+    validate(tickets_path, assets_path)
+    tickets = read_csv(tickets_path)
+    assets = read_csv(assets_path)
+    return {
+        'tickets': len(tickets),
+        'by_priority': dict(sorted(Counter(row['Priority'] for row in tickets).items())),
+        'by_category': dict(sorted(Counter(row['Category'] for row in tickets).items())),
+        'by_department': dict(sorted(Counter(row['Department'] for row in tickets).items())),
+        'assets': len(assets),
+        'assigned_assets': sum(bool(row['AssignedSam']) for row in assets),
+        'unassigned_assets': sum(not row['AssignedSam'] for row in assets),
+        'asset_lifecycle': dict(sorted(Counter(row['LifecycleState'] for row in assets).items())),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--tickets', type=Path, default=TICKETS)
     parser.add_argument('--assets', type=Path, default=ASSETS)
     parser.add_argument('--view', choices=('summary', 'exercise', 'solution'), default='summary',
                         help='print a learner-facing or full ticket CSV to stdout')
+    parser.add_argument('--metrics', action='store_true', help='print read-only JSON service-desk and asset metrics')
     args = parser.parse_args()
     summary = validate(args.tickets, args.assets)
-    if args.view == 'summary':
+    if args.metrics:
+        print(json.dumps(metrics(args.tickets, args.assets), indent=2, sort_keys=True))
+    elif args.view == 'summary':
         print('Validated synthetic operations records:', ', '.join(f'{key}={value}' for key, value in summary.items()))
     else:
         fields, rows = ticket_view(args.tickets, args.view)

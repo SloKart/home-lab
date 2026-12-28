@@ -19,3 +19,8 @@ python3 lab/operations.py --view solution > /tmp/sk-tickets-solution.csv
 
 Both views are emitted to stdout and leave the checked-in fixture unchanged.
 Do not add real customer information or publish private ticket exports.
+
+Use `python3 lab/operations.py --metrics` for a read-only JSON summary of
+ticket priority/category/department distributions and asset assignment and
+lifecycle state. It is a fixture-backed operational view, not a live ITSM
+system.

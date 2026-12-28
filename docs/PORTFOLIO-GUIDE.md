@@ -31,6 +31,8 @@ the deployment log and local tests; future work must stay labeled as such.
 - Added machine-validated recovery objectives that make RTO/RPO, independent
   sources and restore verification explicit without pretending a live restore
   occurred.
+- Added a fixture-backed service-desk metrics view for ticket priorities,
+  categories, departments and asset lifecycle state.
 
 Do not claim production deployment, live GPO delivery, a functioning SIEM,
 or professional employment experience from this repository alone.

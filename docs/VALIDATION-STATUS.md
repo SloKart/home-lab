@@ -24,6 +24,7 @@ The project uses four honest states:
 | Resource profiles | OFFLINE TESTED | JSON plan validates 16 GiB host reserve and all profile references; Security Onion planning uses 32 GiB RAM / 300 GiB disk. |
 | LNX01 Linux administration source | OFFLINE TESTED / READY FOR DEPLOYMENT | Read-only health-check syntax and Ansible hardening markers pass; not run on a guest. |
 | Synthetic ticket and asset records | OFFLINE TESTED | Cross-reference validator passes 20 tickets and 20 assets. |
+| Service-desk metrics view | OFFLINE TESTED | Read-only JSON summarizes 20 synthetic tickets and 20 assets by priority, category, department and lifecycle state. |
 | Asset management proposals | OFFLINE TESTED | `asset_tools.py` validates assignments, returns, warranty/replacement reports, reconciliation and offboarding proposals without editing the fixture. |
 | Synthetic event analysis and evidence manifest | OFFLINE TESTED | 12 event fixture records, high-signal timeline and temporary manifest test pass. |
 | Windows AD/workstation validation scripts | READY FOR DEPLOYMENT | `AD-VALIDATION.PS1` and `WS-VALIDATION.PS1` are read-only and require live Windows execution. |

@@ -19,6 +19,14 @@ class OperationsRecordTests(unittest.TestCase):
         self.assertIn('Resolution', solution_fields)
         self.assertEqual(exercise_rows[0]['Ticket'], solution_rows[0]['Ticket'])
 
+    def test_metrics_are_read_only_and_reconcile_fixture_totals(self):
+        result = operations.metrics()
+        self.assertEqual(result['tickets'], 20)
+        self.assertEqual(sum(result['by_priority'].values()), 20)
+        self.assertEqual(result['assets'], 20)
+        self.assertEqual(result['assigned_assets'] + result['unassigned_assets'], 20)
+        self.assertIn('Active', result['asset_lifecycle'])
+
 
 if __name__ == '__main__':
     unittest.main()
