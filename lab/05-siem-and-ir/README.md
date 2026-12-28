@@ -37,4 +37,4 @@ From your own exercise, export a small sanitized CSV of timestamps, test host al
 | Recovery | Working control, cleanup and independent retest |
 | Outcome | Pass, fail or inconclusive with a next action |
 
-References: [Security Onion hosts and ports](https://docs.securityonion.net/en/2.4/firewall.html) · [Elastic Agent requirements](https://docs.securityonion.net/en/2.4/elastic-agent.html)
+References: [Security Onion hosts and ports](https://docs.securityonion.net/en/3/main/firewall/) · [Elastic Agent requirements](https://docs.securityonion.net/en/3/main/elastic-agent/)
