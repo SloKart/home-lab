@@ -16,6 +16,7 @@ class CompanyPlanTests(unittest.TestCase):
         cls.preflight = (ROOT / 'PREFLIGHT.PS1').read_text(encoding='utf-8')
         cls.ad_validation = (ROOT / 'AD-VALIDATION.PS1').read_text(encoding='utf-8')
         cls.ws_validation = (ROOT / 'WS-VALIDATION.PS1').read_text(encoding='utf-8')
+        cls.evidence_capture = (ROOT / 'CAPTURE-LIVE-EVIDENCE.PS1').read_text(encoding='utf-8')
         cls.cmdlets = (ROOT / 'IDENTITY-CMDLETS.PS1').read_text(encoding='utf-8')
         cls.workflows = (ROOT / 'IDENTITY-WORKFLOWS.md').read_text(encoding='utf-8')
         cls.builder = (ROOT / 'build.py').read_text(encoding='utf-8')
@@ -86,6 +87,13 @@ class CompanyPlanTests(unittest.TestCase):
             self.assertNotIn(mutation + 'AD', script)
         self.assertIn('dcdiag.exe', self.ad_validation)
         self.assertIn('Test-ComputerSecureChannel', self.ws_validation)
+
+    def test_live_evidence_capture_is_scoped_and_avoids_sensitive_collection(self):
+        self.assertIn("ValidateSet('DC01', 'WS01', 'FS01')", self.evidence_capture)
+        self.assertIn('Export-Csv', self.evidence_capture)
+        self.assertIn('No system state was changed', self.evidence_capture)
+        self.assertNotRegex(self.evidence_capture, r'(?i)(Read-Host|Get-WinEvent|wevtutil|Get-NetAdapter)')
+        self.assertIn("'CAPTURE-LIVE-EVIDENCE.PS1'", self.builder)
 
     def test_demo_documents_are_synthetic_and_packaged(self):
         documents = sorted((ROOT / 'DEMO-DOCUMENTS').glob('*.txt'))

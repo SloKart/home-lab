@@ -18,7 +18,7 @@ machines or live Windows state were changed to work around the boundary.
 
 The repository remains useful and deployable offline: source guards, operator
 runbooks, synthetic fixtures, tests, the sanitized evidence checklist and the
-`SK-Company-v13.iso` artifact are present. Resume live validation only from an
+`SK-Company-v14.iso` artifact are present. Resume live validation only from an
 authorized maintenance session, starting with the preflight and checksum steps
 in `docs/DEPLOYMENT-RUNBOOK.md`; record sanitized results in
 `docs/LIVE-EVIDENCE-CHECKLIST.md`.

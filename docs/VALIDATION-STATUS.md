@@ -15,7 +15,7 @@ The project uses four honest states:
 | --- | --- | --- |
 | DC01 AD DS and WS01 domain membership | VERIFIED LIVE | `lab/03-windows-ad-gpo/domain-join.md`; policy delivery remains open. |
 | Company roster, AGDLP package and lifecycle source | OFFLINE TESTED / READY FOR DEPLOYMENT | 30-record CSV tests, source guards and static PowerShell checks; no live rerun in this session. |
-| `SK-Company-v13.iso` | OFFLINE TESTED | Builder read back all 25 Joliet files, including AD/workstation validation, shared-resource automation, lifecycle workflows, command wrappers and synthetic documents, and emitted a SHA-256 sidecar. Digest: `7b07ef7805ebd9d88f62726a9c9ed5cc7fa11efdfe30007f9dc3fe5fb043bbc9`. |
+| `SK-Company-v14.iso` | OFFLINE TESTED | Builder read back all 26 Joliet files, including AD/workstation validation, read-only live-evidence capture, shared-resource automation, lifecycle workflows, command wrappers and synthetic documents, and emitted a SHA-256 sidecar. Digest: `aadb5890700ea436537aa9f1a548782551f4f76f7b4a7015352375be414bba25`. |
 | KVM/OVS definitions and safety checks | OFFLINE TESTED | Existing Python and shell tests pass; privileged sockets were not changed. |
 | Read-only KVM/media inventory | OFFLINE TESTED | `lab_inventory.py` collected host/media data and reported the libvirt permission failure without mutation. |
 | Workstation GPO scope and FS01 migration source | OFFLINE TESTED / READY FOR DEPLOYMENT | GPO root-link regression test, guarded FS01 Preview/Apply/Verify source, read-only FS01 audit and access/print procedures; no Windows execution here. |

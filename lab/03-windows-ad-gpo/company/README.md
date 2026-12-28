@@ -16,10 +16,10 @@ From this directory run
 ```bash
 python3 -m venv /tmp/sk-company-venv
 /tmp/sk-company-venv/bin/python -m pip install pycdlib==1.23.0
-/tmp/sk-company-venv/bin/python build.py --output /home/slokart/Development/home-lab/artifacts/SK-Company-v13.iso
+/tmp/sk-company-venv/bin/python build.py --output /home/slokart/Development/home-lab/artifacts/SK-Company-v14.iso
 ```
 
-The builder reads the committed PowerShell, CSV, workflow, command-wrapper and synthetic document sources, refuses to overwrite an existing image, verifies every file read back from the ISO, and writes a sidecar SHA-256 and source manifest next to the image. ISO timestamps may vary. Keep generated media and sidecars out of Git. The output above produces `/home/slokart/Development/home-lab/artifacts/SK-Company-v13.iso`, `/home/slokart/Development/home-lab/artifacts/SK-Company-v13.iso.sha256` and `/home/slokart/Development/home-lab/artifacts/SK-Company-v13.manifest.txt`.
+The builder reads the committed PowerShell, CSV, workflow, command-wrapper and synthetic document sources, refuses to overwrite an existing image, verifies every file read back from the ISO, and writes a sidecar SHA-256 and source manifest next to the image. ISO timestamps may vary. Keep generated media and sidecars out of Git. The output above produces `/home/slokart/Development/home-lab/artifacts/SK-Company-v14.iso`, `/home/slokart/Development/home-lab/artifacts/SK-Company-v14.iso.sha256` and `/home/slokart/Development/home-lab/artifacts/SK-Company-v14.manifest.txt`.
 
 ## Run in the isolated lab
 
@@ -28,7 +28,7 @@ The builder reads the committed PowerShell, CSV, workflow, command-wrapper and s
 3. Run APPLY.CMD as administrator, confirm with BUILD and enter two distinct lab passwords of at least 14 characters that meet domain policy. Run VERIFY.CMD and AD-VALIDATION.CMD elevated. Changes are not transactional. If setup stops midway, inspect the failure before doing anything else. Restore the backup for a clean reset.
 4. Mount the disc on WS01. Sign in separately as each pilot and run ACCESS.CMD without elevation. Run WS-VALIDATION.CMD and check the policy in gpresult. Allow time for the S: mapping.
 5. Sign sk.hr out fully. Run TRANSFER.CMD elevated on DC01 and confirm with MOVE. Sign back in on WS01 and repeat the test. Sign out before reversing with RETURN.CMD. DISABLE.CMD optionally disables sk.hr without terminating existing sessions.
-6. `AD-VALIDATION.CMD` on DC01 and `WS-VALIDATION.CMD` on WS01 are read-only evidence checks for the directory, DNS, secure channel, ports, time and policy path.
+6. `AD-VALIDATION.CMD` on DC01 and `WS-VALIDATION.CMD` on WS01 are read-only evidence checks for the directory, DNS, secure channel, ports, time and policy path. After validation, run `powershell.exe -NoProfile -File .\CAPTURE-LIVE-EVIDENCE.PS1 -Role DC01` (or `WS01`/`FS01` on the matching guest) to create a small private CSV handoff. Review and sanitize it before publication; it does not repair or reconfigure the guest.
 7. `REMOVE.CMD` is a separately invoked, ownership-checked cleanup. It validates the SK-Demo marker, exact share paths and generated NETLOGON marker, then requires `REMOVE-SK-DEMO`. Back up first; removal is not a rollback for unrelated changes.
 
 | Expected session | HR file | Finance file | S: share |

@@ -12,7 +12,7 @@ cd /home/slokart/Development/home-lab
 python3 -m unittest discover -s checks -v
 python3 -m unittest discover -s lab -v
 python3 lab/virtlab.py --media /home/slokart/Downloads
-sha256sum /home/slokart/Development/home-lab/artifacts/SK-Company-v13.iso
+(cd artifacts && sha256sum -c SK-Company-v14.iso.sha256)
 ```
 
 In Virtual Machine Manager:
@@ -37,13 +37,16 @@ choosing **Run as administrator**:
 4. `VERIFY.CMD` — stop if it reports a failure; do not repeat an interrupted
    apply over a partial deployment.
 5. `AD-VALIDATION.CMD` — capture read-only AD/DNS/DHCP/GPO results.
+6. `CAPTURE-LIVE-EVIDENCE.PS1 -Role DC01` — create a private, small CSV
+   handoff; review and sanitize it before publication.
 
 Attach the same ISO to WS01, sign in as `SLOKART\sk.hr` or
 `SLOKART\sk.finance`, and run `ACCESS.CMD` normally without elevation. Save
 then run `WS-VALIDATION.CMD` and save only sanitized observations. Test the transfer by fully signing out of WS01,
 running `TRANSFER.CMD` on DC01 and signing in again. `RETURN.CMD` reverses the
 demo transfer. `DISABLE.CMD` is optional and does not terminate an existing
-session.
+session. Run `CAPTURE-LIVE-EVIDENCE.PS1 -Role WS01` after validation. On FS01,
+run the same script with `-Role FS01` after the file-service audit.
 
 ## Recovery rules
 

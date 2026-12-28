@@ -7,7 +7,7 @@ from pathlib import Path
 import pycdlib
 
 ROOT = Path(__file__).parent
-MEDIA_VERSION = '13'
+MEDIA_VERSION = '14'
 
 
 def main():
@@ -32,7 +32,7 @@ def main():
         iso.add_fp(BytesIO(content), len(content), iso_path='/' + iso_name + ';1', joliet_path='/' + name)
 
     for filename in ('COMPANY.PS1', 'IDENTITY-LIFECYCLE.PS1', 'IDENTITY-CMDLETS.PS1', 'PREFLIGHT.PS1',
-                     'AD-VALIDATION.PS1', 'WS-VALIDATION.PS1', 'STAFF.CSV'):
+                     'AD-VALIDATION.PS1', 'WS-VALIDATION.PS1', 'CAPTURE-LIVE-EVIDENCE.PS1', 'STAFF.CSV'):
         add(filename, (ROOT / filename).read_text(encoding='utf-8'))
     add('IDENTITY-WORKFLOWS.MD', (ROOT / 'IDENTITY-WORKFLOWS.md').read_text(encoding='utf-8'))
     for document in sorted((ROOT / 'DEMO-DOCUMENTS').glob('*.txt')):
