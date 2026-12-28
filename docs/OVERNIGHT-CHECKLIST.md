@@ -21,7 +21,17 @@ claim of live deployment.
 
 The current checkout contains prior live evidence for DC01/WS01 domain
 enrollment. The final offline regression is 82 tests (76 lab + 6 checks), and
-SK-Company-v12.iso has a verified SHA-256 sidecar. Company deployment, GPO
+SK-Company-v13.iso has a verified SHA-256 sidecar. Company deployment, GPO
 delivery, FS01 migration, monitoring and recovery remain offline-tested or
 ready-for-deployment until an operator runs them in the isolated Windows lab
 and records sanitized results.
+
+## Stall record
+
+The autonomous pass stalled at the live-validation boundary because this
+session has no authorized access to the Windows guests, libvirt's privileged
+system connection, or the lab network services. No attempt was made to bypass
+that boundary. Offline source work may continue; live deployment, firewall,
+GPO, telemetry, backup/restore and DFIR acceptance must wait for an authorized
+operator session. See the [live-evidence checklist](LIVE-EVIDENCE-CHECKLIST.md)
+for the minimum evidence to collect when that session is available.
