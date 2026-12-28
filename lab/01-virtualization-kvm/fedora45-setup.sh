@@ -237,12 +237,15 @@ if ip link show "$LAB_BRIDGE" >/dev/null 2>&1; then
     die "host link name already exists: $LAB_BRIDGE"
 fi
 
-if ! nm_connections=$(nmcli -t -f connection.id,connection.interface-name connection show 2>/dev/null); then
-    die "NetworkManager inspection failed; refusing to continue"
-fi
-if grep -Eiq "(^|:)${LAB_BRIDGE}(:|$)" <<<"$nm_connections"; then
-    die "NetworkManager already references $LAB_BRIDGE"
-fi
+nm_uuids=$(nmcli -g UUID connection show) || die "NetworkManager inspection failed; refusing to continue"
+while IFS= read -r uuid; do
+    [[ -n "$uuid" ]] || continue
+    profile=$(nmcli -g connection.id,connection.interface-name connection show uuid "$uuid") ||
+        die "NetworkManager inspection failed; refusing to continue"
+    if grep -Fixq "$LAB_BRIDGE" <<<"$profile"; then
+        die "NetworkManager already references $LAB_BRIDGE"
+    fi
+done <<<"$nm_uuids"
 
 python3 - "$WORK_DIR/routes.before.json" <<'PY'
 import ipaddress
