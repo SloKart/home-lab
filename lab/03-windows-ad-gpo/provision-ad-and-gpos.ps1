@@ -2,18 +2,21 @@
 .SYNOPSIS
     Provisioning and security-baseline scripts for DC01 (Windows Server 2025) on VLAN 20 (CORP).
     Run Stage 1 first (auto-reboots), then Stage 2 after logging in as SLOKART\Administrator.
-    Passwords below are isolated lab defaults; replace before running.
+    Fresh lab only. Rename and reboot before promotion. Use unique secrets.
 #>
 
 # ==============================================================================
 # STAGE 1: Static IP, Rename, AD DS Forest Promotion (ad.slokart.lab)
 # ==============================================================================
 function Invoke-Stage1PromoteDC {
-    $NIC = (Get-NetAdapter | Where-Object Status -eq 'Up')[0].Name
+    $ErrorActionPreference = 'Stop'
+    if ($env:COMPUTERNAME -ne 'DC01') { throw 'Rename this fresh server DC01 and reboot first.' }
+    $adapters = @(Get-NetAdapter | Where-Object Status -eq 'Up')
+    if ($adapters.Count -ne 1) { throw 'Expected one connected CORP adapter.' }
+    $NIC = $adapters[0].Name
     New-NetIPAddress -InterfaceAlias $NIC -IPAddress 10.10.20.10 -PrefixLength 24 -DefaultGateway 10.10.20.1
     Set-DnsClientServerAddress -InterfaceAlias $NIC -ServerAddresses 127.0.0.1
 
-    Rename-Computer -NewName "DC01" -Force
     Install-WindowsFeature -Name AD-Domain-Services, DHCP -IncludeManagementTools
 
     Install-ADDSForest `
@@ -22,7 +25,7 @@ function Invoke-Stage1PromoteDC {
       -ForestMode WinThreshold `
       -DomainMode WinThreshold `
       -InstallDns:$true `
-      -SafeModeAdministratorPassword (ConvertTo-SecureString "LabDSRM!2026#" -AsPlainText -Force) `
+      -SafeModeAdministratorPassword (Read-Host "Unique DSRM password" -AsSecureString) `
       -Force
 }
 
@@ -30,9 +33,9 @@ function Invoke-Stage1PromoteDC {
 # STAGE 2: DHCP Scope, OUs, RBAC Groups, Test Accounts, LAPS & Audit GPOs
 # ==============================================================================
 function Invoke-Stage2ConfigureAD {
+    $ErrorActionPreference = "Stop"
     Import-Module ActiveDirectory, GroupPolicy, LAPS
     $BaseDN = "DC=ad,DC=slokart,DC=lab"
-    $Pass   = ConvertTo-SecureString "SloKartLab!2026" -AsPlainText -Force
 
     # 1. DNS Forwarder & CORP DHCP Scope
     Add-DnsServerForwarder -IPAddress 10.10.20.1
@@ -60,20 +63,14 @@ function Invoke-Stage2ConfigureAD {
         @{ Sam="d.patel"; Given="Dev";    Sur="Patel"; Dept="Engineering"; Grp="GRP-Engineering" }
     )
     foreach ($u in $Users) {
+        $Pass = Read-Host "Unique password for $($u.Sam)" -AsSecureString
         New-ADUser -SamAccountName $u.Sam -UserPrincipalName "$($u.Sam)@ad.slokart.lab" `
           -Name "$($u.Given) $($u.Sur)" -GivenName $u.Given -Surname $u.Sur `
           -Path "OU=$($u.Dept),OU=Corp-Users,$BaseDN" -AccountPassword $Pass -Enabled $true
         Add-ADGroupMember -Identity $u.Grp -Members $u.Sam
     }
 
-    # 4. Controlled Kerberoasting Detection Target (remediated in Phase 5)
-    $WeakSvcPass = ConvertTo-SecureString "Autumn2026!" -AsPlainText -Force
-    New-ADUser -SamAccountName "svc_backup" -UserPrincipalName "svc_backup@ad.slokart.lab" `
-      -Name "Backup Service" -Path "OU=Service-Accounts,$BaseDN" `
-      -AccountPassword $WeakSvcPass -PasswordNeverExpires $true -Enabled $true
-    setspn -S "MSSQLSvc/dc01.ad.slokart.lab:1433" svc_backup
-
-    # 5. Windows LAPS & Security Baseline Logging GPO
+    # 4. Windows LAPS & Security Baseline Logging GPO
     Update-LapsADSchema -Confirm:$false
     Set-LapsADComputerSelfPermission -Identity "OU=Corp-Workstations,$BaseDN"
 
