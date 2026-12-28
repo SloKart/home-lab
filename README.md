@@ -27,6 +27,13 @@ Generate a portfolio-ready static command center with
 --acceptance-report /tmp/home-lab-acceptance.json`. The dashboard is built
 only from offline fixtures and validated plans; it never contacts a guest.
 
+Package a portable sanitized handoff with
+`python3 lab/evidence_bundle.py --output /tmp/home-lab-offline-evidence.zip
+--acceptance-report /tmp/home-lab-acceptance.json
+--dashboard /tmp/home-lab-dashboard.html`. The bundle includes a manifest and
+excludes installation media, virtual disks, credentials, host diagnostics and
+raw live logs.
+
 ## Project highlights
 
 | Project | What I worked on |

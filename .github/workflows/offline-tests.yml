@@ -28,6 +28,8 @@ jobs:
         run: python lab/acceptance.py --artifact /tmp/SK-Company.iso --require-artifact --json /tmp/offline-acceptance.json
       - name: Generate command center dashboard
         run: python lab/dashboard.py --output /tmp/home-lab-dashboard.html --acceptance-report /tmp/offline-acceptance.json
+      - name: Create sanitized evidence bundle
+        run: python lab/evidence_bundle.py --output /tmp/home-lab-offline-evidence.zip --acceptance-report /tmp/offline-acceptance.json --dashboard /tmp/home-lab-dashboard.html
       - name: Publish acceptance report
         uses: actions/upload-artifact@v4
         with:
@@ -35,3 +37,4 @@ jobs:
           path: |
             /tmp/offline-acceptance.json
             /tmp/home-lab-dashboard.html
+            /tmp/home-lab-offline-evidence.zip

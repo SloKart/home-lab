@@ -39,6 +39,8 @@ the deployment log and local tests; future work must stay labeled as such.
   including regression tests for safe placeholders and suspicious literals.
 - Added a static command center dashboard that turns validated lab plans and
   synthetic operational data into a reviewable portfolio artifact.
+- Added a portable sanitized evidence bundle with checksums, acceptance output
+  and synthetic fixtures while excluding sensitive host and live-system data.
 
 Do not claim production deployment, live GPO delivery, a functioning SIEM,
 or professional employment experience from this repository alone.
