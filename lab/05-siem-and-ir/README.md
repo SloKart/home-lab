@@ -1,65 +1,40 @@
-# SIEM Telemetry (Security Onion 2.4) & Purple-Team Incident Runbook
+# Incident notebook | Network visibility and recovery
 
-**Status:** Runbook and detection queries ready for execution against the KVM/OVS lab. Live timestamps, SHA-256 hashes, and sanitized screenshots will be appended as each stage is executed and verified.
+**Status:** Exercise specification. No live incident or capture is claimed. Use only lab-owned endpoints and synthetic records.
 
-## 1. Telemetry Sources (`SO01` Standalone — `10.10.10.10`)
+## Case 01 · Is it DNS or the web service?
 
-`SO01` attaches to `MGMT` (VLAN 10) for management and `so01-span` for full mirrored network capture via the `libvirt` OVS QEMU hook.
+**Ticket:** A user can reach the status page by address but not by name. Decide whether the problem is the name, route, service or endpoint. Reuse the [offline exercise](../../README.md#when-did-service-recover) to practice the distinction.
 
-| Source | Method | Key Visibility |
-| --- | --- | --- |
-| All VLANs (`ovs-lab`) | Automatic OVS SPAN mirror (`so01-span`) | Zeek logs, Suricata IDS alerts, full PCAP |
-| `DC01` & `WS01` | Sysmon (modular config) + Elastic Agent | Event IDs 1, 3, 4104, 4688, 4769 |
-| `SRV01` (DMZ) | rsyslog UDP/514 + Elastic Agent | `auth.log`, `auditd`, Fail2ban bans |
-| `FW01` (OPNsense) | Syslog UDP/514 | `filterlog` drops, WireGuard, SSH |
+1. Record UTC time on WS01, DC01, FW01 and SO01. Resolve clock differences before correlating events.
+2. On DC01, create a lab DNS A record for `portal.ad.slokart.lab` pointing to SRV01 at `10.10.30.10`. On FW01 allow only WS01 to that address on TCP 80 for the exercise. Verify Nginx is listening and UFW permits the request. Keep all other CORP to DMZ traffic denied.
+3. On SO01 use Security Onion **Standalone**. Use the management NIC for SOC and the unnumbered capture NIC for the mirror. Allow only lab agents and the admin workstation in the relevant host groups. Confirm Fleet health separately from network capture. On FW01 check the firewall log, and verify syslog ingestion separately with the receiver configured.
+4. On WS01 run the following benign controls. The missing hostname should have no record or wildcard. Confirm it returns NXDOMAIN rather than a timeout.
 
-### Security Onion Hostgroup Allowlists
-Configure in Security Onion Console (**Administration -> Configuration -> firewall -> hostgroups**):
-- `analyst`: `10.10.250.2/32`, `10.10.10.0/24`
-- `elastic_agent_endpoint`: `10.10.20.0/24`, `10.10.30.0/24`
-- `syslog`: `10.10.10.1/32`, `10.10.30.10/32`
-
-## 2. Purple-Team Exercise 01 — External Recon & Internal Kerberoasting
-
-Before execution, capture a clean snapshot across all VMs: `./lab/01-virtualization-kvm/labctl.sh snapshot baseline-clean`.
-
-| Stage | MITRE ATT&CK | Test Action | Expected Detection |
-| --- | --- | --- | --- |
-| 1. Recon & Boundary Test | `T1046` | From `KALI01`, scan `SRV01` (22, 80, 443) and probe `DC01` (445, 3389) | `SRV01` responds on 22/80; `DC01` blocked by OPNsense (`filterlog` + Suricata `ET SCAN`) |
-| 2. SSH Brute Force | `T1110.001` | Run short Hydra test against `SRV01` SSH | Fail2ban bans `KALI01` after 4 attempts; syslog + Suricata alert in `SO01` |
-| 3. Encoded PowerShell | `T1059.001` | On `WS01` (`SLOKART\m.chen`), run Base64-encoded AD/SPN discovery | Sysmon Event 1 + PowerShell Event 4104 |
-| 4. Kerberoasting TGS | `T1558.003` | On `WS01`, request Kerberos TGS for `MSSQLSvc/dc01.ad.slokart.lab:1433` | DC01 Event 4769 + Zeek `kerberos.log` + mirrored PCAP |
-
-## 3. Security Onion Hunt Queries
-
-```text
-# Encoded PowerShell and SPN enumeration (Sysmon + Script Block Logging)
-winlog.event_id:(1 OR 4104) AND (process.args:*EncodedCommand* OR powershell.file.script_block_text:*ServicePrincipalName*)
-
-# Kerberoasting TGS ticket request across Windows Event 4769 and Zeek
-(winlog.event_id:4769 AND winlog.event_data.ServiceName:svc_backup) OR (event.dataset:kerberos AND kerberos.service_name:*MSSQLSvc*)
-
-# OPNsense blocked lateral probes from ATTACK VLAN
-event.module:syslog AND host.ip:10.10.10.1 AND source.ip:10.10.99.*
+```powershell
+(Get-Date).ToUniversalTime()
+Resolve-DnsName portal.ad.slokart.lab -Server 10.10.20.10 -DnsOnly
+curl.exe --noproxy "*" --max-time 5 http://10.10.30.10/
+curl.exe --noproxy "*" --max-time 5 http://portal.ad.slokart.lab/
+Resolve-DnsName missing-01.ad.slokart.lab -Server 10.10.20.10 -DnsOnly
 ```
 
-## 4. Live Hypervisor Memory Forensics (`DFIR01` — CSI Linux / SIFT)
+5. Match the DNS query and answer in Zeek by name and time. Match a successful HTTP request to the Nginx access log. The client and DC share a VLAN, so do not expect the firewall to see their direct DNS exchange. A routed request can appear on both sides of the mirror. Count application requests using the server log.
+6. Repeat the working name and HTTP checks, then remove the temporary allow and lab record. The missing-name control is a comparison, not a real outage. If direct HTTP failed too, check listener, host firewall and inter-VLAN logs before attributing it to DNS.
 
-Acquire volatile memory cleanly from the Fedora KVM host without touching guest RAM, hash the image, and analyze with Volatility 3 on `DFIR01` (`10.10.10.20`):
+## Case 02 · Evidence handoff
 
-```bash
-# Acquire and hash on Fedora host
-sudo virsh dump WS01 /tmp/ws01-inc001.elf --memory-only
-sha256sum /tmp/ws01-inc001.elf > /tmp/ws01-inc001.sha256
+From your own exercise, export a small sanitized CSV of timestamps, test host aliases, result codes and record types. Keep the raw export private. Compute a SHA-256 digest on the source, transfer a **copy** on read-only media to offline DFIR01, and compare its digest before analysis. Build a UTC timeline on a working copy. A matching digest checks byte equality only. Document who collected the original and when. Do not publish raw logs, memory images or PCAPs.
 
-# Analyze on DFIR01
-sha256sum -c ws01-inc001.sha256
-vol -f ws01-inc001.elf windows.pstree > pstree.txt
-vol -f ws01-inc001.elf windows.cmdline | grep -iE "powershell|nltest|klist" > cmdline_hits.txt
-vol -f ws01-inc001.elf windows.netscan | grep "10.10.20.10" > netscan_dc01.txt
-```
+## Publish only after a real run
 
-## 5. Remediation & Verification Checklist
-- [ ] Rotate `svc_backup` password and enforce AES-256 Kerberos (`Set-ADUser svc_backup -KerberosEncryptionType AES256`) or migrate to gMSA
-- [ ] Re-run `harden-dmz.yml` with `allow_attack_ssh_test=false` so SSH is restricted to `MGMT` and WireGuard only
-- [ ] Attach sanitized Security Onion Hunt/PCAP screenshots and Volatility 3 outputs to this directory after live execution
+| Field | What to record |
+| --- | --- |
+| Run | UTC start/end, version, lab-only aliases |
+| Hypothesis | One expected result and one competing explanation |
+| Evidence | A redacted DNS response, one matching HTTP log line and a policy decision |
+| Gap | Which source was silent and why |
+| Recovery | Working control, cleanup and independent retest |
+| Outcome | Pass, fail or inconclusive with a next action |
+
+References: [Security Onion hosts and ports](https://docs.securityonion.net/en/2.4/firewall.html) · [Elastic Agent requirements](https://docs.securityonion.net/en/2.4/elastic-agent.html)
