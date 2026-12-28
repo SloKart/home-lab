@@ -41,3 +41,7 @@ that boundary. Offline source work may continue; live deployment, firewall,
 GPO, telemetry, backup/restore and DFIR acceptance must wait for an authorized
 operator session. See the [live-evidence checklist](LIVE-EVIDENCE-CHECKLIST.md)
 for the minimum evidence to collect when that session is available.
+
+The fresh read-only host recheck is recorded in [STALL-RECORD.md](STALL-RECORD.md):
+some libvirt enumeration became visible, but the guests remain shut off and
+repeated guest/network queries still require unavailable authorization.

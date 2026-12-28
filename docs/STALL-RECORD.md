@@ -22,3 +22,20 @@ runbooks, synthetic fixtures, tests, the sanitized evidence checklist and the
 authorized maintenance session, starting with the preflight and checksum steps
 in `docs/DEPLOYMENT-RUNBOOK.md`; record sanitized results in
 `docs/LIVE-EVIDENCE-CHECKLIST.md`.
+
+## Fresh read-only recheck
+
+The later host audit improved the diagnosis but did not remove the boundary:
+
+- `/dev/kvm` is readable and the system libvirt enumeration briefly listed the
+  existing `DC01`, `WS01`, `Kali`, `labtainers`, `ol9` and `win2k25` guests;
+- the existing guests were reported shut off, and the system networks included
+  `default`, `isolated-span` and `ovs-lab`;
+- repeated guest/network queries then failed with cancelled system-connection
+  authentication, while `ovs-vsctl` was denied access to its database socket;
+- the assignment forbids modifying or starting existing VMs, so no sudo,
+  authentication workaround or live mutation was attempted.
+
+The remaining live blocker is therefore authorized operator access to the
+existing guests and their approved console/session, not missing repository
+automation.
