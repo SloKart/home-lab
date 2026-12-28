@@ -15,6 +15,12 @@ for the boundary between live evidence and prepared work.
 [Security operations](docs/SECURITY-OPERATIONS.md) · [Backup and recovery](docs/BACKUP-DR.md) ·
 [Portfolio guide](docs/PORTFOLIO-GUIDE.md) · [Interview guide](docs/INTERVIEW-GUIDE.md)
 
+Run the complete safe offline gate from the repository root with
+`python3 lab/acceptance.py --artifact artifacts/SK-Company-v14.iso --require-artifact
+--json /tmp/home-lab-acceptance.json`. It runs both test suites, compiles the
+Python sources, checks shell syntax and verifies the company ISO sidecar; it
+does not start guests or change host/network state.
+
 ## Project highlights
 
 | Project | What I worked on |
@@ -78,7 +84,7 @@ flowchart TB
 | Module | Scope | Artifacts |
 | --- | --- | --- |
 | **01 — Virtualization & KVM** | Open vSwitch 802.1Q VLANs, optional SPAN mirroring, staged startup and read-only inventory | [ovs-lab.xml](lab/01-virtualization-kvm/ovs-lab.xml), [lab inventory](lab/01-virtualization-kvm/lab_inventory.py), [labctl.sh](lab/01-virtualization-kvm/labctl.sh) |
-| **02 — Firewall & VPN** | Zero-trust VLAN ruleset, console-first OPNsense deployment and WireGuard admin plan | [Network & Firewall Guide](lab/02-network-firewall-vpn/README.md), [OPNsense runbook](lab/02-network-firewall-vpn/OPNSENSE-DEPLOYMENT.md) |
+| **02 — Firewall & VPN** | Machine-validated zero-trust VLAN ruleset, console-first OPNsense deployment and WireGuard admin plan | [Network plan](lab/02-network-firewall-vpn/network-plan.json), [Network & Firewall Guide](lab/02-network-firewall-vpn/README.md), [OPNsense runbook](lab/02-network-firewall-vpn/OPNSENSE-DEPLOYMENT.md) |
 | **03 — Windows Server & AD** | AD DS promotion, DHCP, OU/RBAC design, Windows LAPS, Script Block & 4688 auditing | [Domain join](lab/03-windows-ad-gpo/domain-join.md), [enrollment helper](lab/03-windows-ad-gpo/ws01.py), [provision-ad-and-gpos.ps1](lab/03-windows-ad-gpo/provision-ad-and-gpos.ps1) |
 | **04 — Linux Server & Ansible** | DMZ configuration (key-only SSH, UFW, `auditd`, Fail2ban, rsyslog) | [harden-dmz.yml](lab/04-linux-server-ansible/harden-dmz.yml) |
 | **05 — SIEM & Incident Response** | Synthetic event analysis, WEF deployment plan and offline evidence handoff | [SIEM & IR Runbook](lab/05-siem-and-ir/README.md), [WEF plan](lab/05-siem-and-ir/WEF-PLAN.md) |

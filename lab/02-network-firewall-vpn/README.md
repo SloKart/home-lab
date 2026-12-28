@@ -2,6 +2,12 @@
 
 All lab virtual machines attach to an isolated Open vSwitch bridge (`ovs-lab`) on Fedora KVM/QEMU. Only `FW01` (OPNsense) connects to `libvirt`'s NAT uplink (`192.168.122.0/24`); all internal zones route through `FW01` via an 802.1Q trunk.
 
+The machine-readable [network plan](network-plan.json) is validated offline
+with `python3 lab/02-network-firewall-vpn/network_plan.py`. It fails closed on
+overlapping CIDRs, duplicate VLANs, out-of-range gateways or DHCP pools,
+physical-uplink enablement, ATTACK allow rules and a missing final default
+deny. It does not apply configuration to OPNsense or Fedora.
+
 ## VLAN & Subnet Plan
 
 | Zone | VLAN | Subnet | Gateway | DHCP | Purpose |

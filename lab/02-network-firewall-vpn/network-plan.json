@@ -1,0 +1,24 @@
+{
+  "bridge": "ovs-lab",
+  "physical_uplink": false,
+  "domain": "ad.slokart.lab",
+  "zones": [
+    {"name": "MGMT", "vlan": 10, "cidr": "10.10.10.0/24", "gateway": "10.10.10.1", "dhcp": ["10.10.10.100", "10.10.10.150"]},
+    {"name": "CORP", "vlan": 20, "cidr": "10.10.20.0/24", "gateway": "10.10.20.1", "dhcp": ["10.10.20.100", "10.10.20.150"]},
+    {"name": "DMZ", "vlan": 30, "cidr": "10.10.30.0/24", "gateway": "10.10.30.1", "dhcp": ["10.10.30.100", "10.10.30.150"]},
+    {"name": "ATTACK", "vlan": 99, "cidr": "10.10.99.0/24", "gateway": "10.10.99.1", "dhcp": ["10.10.99.100", "10.10.99.150"]},
+    {"name": "WAN", "vlan": null, "cidr": "192.168.122.0/24", "gateway": "192.168.122.1", "firewall_address": "192.168.122.2", "dhcp": ["192.168.122.20", "192.168.122.254"]},
+    {"name": "WG-ADMIN", "vlan": null, "cidr": "10.10.250.0/24", "gateway": "10.10.250.1", "host_address": "10.10.250.2", "dhcp": null}
+  ],
+  "rules": [
+    {"name": "wan-wireguard", "interface": "WAN", "action": "allow", "source": "192.168.122.1/32", "destination": "192.168.122.2/32", "protocol": "udp", "ports": [51820], "log": true},
+    {"name": "wg-admin-to-lab", "interface": "WG-ADMIN", "action": "allow", "source": "10.10.250.2/32", "destination": ["10.10.10.0/24", "10.10.20.0/24", "10.10.30.0/24"], "protocol": "any", "ports": [], "log": true},
+    {"name": "mgmt-operations", "interface": "MGMT", "action": "allow", "source": "10.10.10.0/24", "destination": "any", "protocol": "any", "ports": [], "log": true},
+    {"name": "corp-monitoring", "interface": "CORP", "action": "allow", "source": "10.10.20.0/24", "destination": "10.10.10.10/32", "protocol": "tcp", "ports": [5055, 8220, 8443], "log": true},
+    {"name": "corp-dc-dns", "interface": "CORP", "action": "allow", "source": "10.10.20.0/24", "destination": "10.10.20.10/32", "protocol": "udp,tcp", "ports": [53], "log": true},
+    {"name": "dmz-syslog", "interface": "DMZ", "action": "allow", "source": "10.10.30.0/24", "destination": "10.10.10.10/32", "protocol": "udp", "ports": [514], "log": true},
+    {"name": "dmz-private-block", "interface": "DMZ", "action": "block", "source": "10.10.30.0/24", "destination": "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16", "protocol": "any", "ports": [], "log": true},
+    {"name": "attack-quarantine", "interface": "ATTACK", "action": "block", "source": "any", "destination": "any", "protocol": "any", "ports": [], "log": true},
+    {"name": "default-deny", "interface": "any", "action": "block", "source": "any", "destination": "any", "protocol": "any", "ports": [], "log": true}
+  ]
+}
