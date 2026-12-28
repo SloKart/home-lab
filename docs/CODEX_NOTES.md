@@ -15,7 +15,7 @@
       Windows-native validation launchers, WEF/OPNsense/DFIR runbooks, a
       read-only hypervisor inventory and offline asset-management proposals.
 - [x] Final regression after the current extension: 75 tests passing (69 lab + 6 checks).
-- [ ] Commit/push the current extension and refresh the draft PR.
+- [x] Commit/push the current extension and refresh the draft PR.
 - [ ] Obtain live Windows validation for the new company package.
 - [ ] Complete privileged host/hypervisor inventory when an authorized session is available.
 - [ ] Validate GPO delivery, FS01 migration, firewall policy, SIEM ingestion and backup recovery in the isolated lab.

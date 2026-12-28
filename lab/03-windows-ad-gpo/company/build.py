@@ -7,7 +7,7 @@ from pathlib import Path
 import pycdlib
 
 ROOT = Path(__file__).parent
-MEDIA_VERSION = '8'
+MEDIA_VERSION = '9'
 
 
 def main():
@@ -34,6 +34,7 @@ def main():
     for filename in ('COMPANY.PS1', 'IDENTITY-LIFECYCLE.PS1', 'PREFLIGHT.PS1',
                      'AD-VALIDATION.PS1', 'WS-VALIDATION.PS1', 'STAFF.CSV'):
         add(filename, (ROOT / filename).read_text(encoding='utf-8'))
+    add('IDENTITY-WORKFLOWS.MD', (ROOT / 'IDENTITY-WORKFLOWS.md').read_text(encoding='utf-8'))
     for document in sorted((ROOT / 'DEMO-DOCUMENTS').glob('*.txt')):
         add('DEMO-' + document.name, document.read_text(encoding='utf-8'))
     add('PREFLIGHT.CMD', r'''@echo off
