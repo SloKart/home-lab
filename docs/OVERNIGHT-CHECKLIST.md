@@ -11,13 +11,17 @@ claim of live deployment.
 - [x] Add offline regression tests for the Windows source and media manifest.
 - [x] Rebuild the company ISO from the reviewed source and verify its digest.
 - [x] Add file-service, monitoring, recovery and portfolio operator guidance.
+- [x] Add preview-capable FS01, WS02, LNX01 and SOC01 guest definitions.
+- [x] Add lifecycle command wrappers, access-removal validation, FS01 audit,
+      print planning and the complete scoped workstation GPO inventory.
 - [x] Run the complete offline suite and review the final diff for secrets.
-- [ ] Commit the reviewed source changes; push/PR only if authenticated access
-      is available.
+- [x] Commit and push the reviewed source changes; refresh the draft PR.
 
 ## Evidence boundary
 
 The current checkout contains prior live evidence for DC01/WS01 domain
-enrollment. Company deployment, GPO delivery, FS01 migration, monitoring and
-recovery remain offline-tested or ready-for-deployment until an operator runs
-them in the isolated Windows lab and records sanitized results.
+enrollment. The final offline regression is 80 tests (74 lab + 6 checks), and
+SK-Company-v12.iso has a verified SHA-256 sidecar. Company deployment, GPO
+delivery, FS01 migration, monitoring and recovery remain offline-tested or
+ready-for-deployment until an operator runs them in the isolated Windows lab
+and records sanitized results.
