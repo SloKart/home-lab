@@ -1,5 +1,10 @@
 # Scoped Group Policy plan
 
+The [machine-readable inventory](gpo-inventory.json) is checked offline with
+`python3 lab/03-windows-ad-gpo/gpo_inventory.py`. It distinguishes the two
+policies represented by current source from six planned controls and rejects
+domain-root links or entries without a validation procedure.
+
 The existing provisioning script now links `SEC-Baseline-Workstations` to
 `OU=Corp-Workstations,DC=ad,DC=slokart,DC=lab`, rather than the domain root.
 That prevents the workstation baseline from applying to DC01 merely because

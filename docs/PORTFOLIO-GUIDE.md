@@ -25,6 +25,9 @@ the deployment log and local tests; future work must stay labeled as such.
   resource checks, malformed media and rollback boundaries.
 - Created offline validators for synthetic service tickets, asset records,
   Windows event fixtures and SHA-256 evidence manifests.
+- Added machine-validated network and Group Policy inventories plus a single
+  acceptance harness that produces reviewable JSON evidence without starting
+  guests.
 
 Do not claim production deployment, live GPO delivery, a functioning SIEM,
 or professional employment experience from this repository alone.

@@ -17,6 +17,7 @@ The project uses four honest states:
 | Company roster, AGDLP package and lifecycle source | OFFLINE TESTED / READY FOR DEPLOYMENT | 30-record CSV tests, source guards and static PowerShell checks; no live rerun in this session. |
 | `SK-Company-v14.iso` | OFFLINE TESTED | Builder read back all 26 Joliet files, including AD/workstation validation, read-only live-evidence capture, shared-resource automation, lifecycle workflows, command wrappers and synthetic documents, and emitted a SHA-256 sidecar. Digest: `aadb5890700ea436537aa9f1a548782551f4f76f7b4a7015352375be414bba25`. |
 | KVM/OVS definitions and safety checks | OFFLINE TESTED | Existing Python and shell tests pass; privileged sockets were not changed. |
+| Declarative network segmentation plan | OFFLINE TESTED / READY FOR DEPLOYMENT | Six zones, four tagged VLANs, non-overlapping CIDRs, DHCP bounds, ATTACK quarantine and final default deny pass the offline validator; no OPNsense or Fedora configuration was applied. |
 | Read-only KVM/media inventory | OFFLINE TESTED | `lab_inventory.py` collected host/media data and reported the libvirt permission failure without mutation. |
 | Workstation GPO scope and FS01 migration source | OFFLINE TESTED / READY FOR DEPLOYMENT | GPO root-link regression test, guarded FS01 Preview/Apply/Verify source, read-only FS01 audit and access/print procedures; no Windows execution here. |
 | File-access and print-services operations | READY FOR DEPLOYMENT | Authorized/unauthorized/disabled-session test matrix, FS01 storage and ACL report, and scoped print queue plan exist; no printer or live share migration was performed. |
@@ -26,6 +27,8 @@ The project uses four honest states:
 | Asset management proposals | OFFLINE TESTED | `asset_tools.py` validates assignments, returns, warranty/replacement reports, reconciliation and offboarding proposals without editing the fixture. |
 | Synthetic event analysis and evidence manifest | OFFLINE TESTED | 12 event fixture records, high-signal timeline and temporary manifest test pass. |
 | Windows AD/workstation validation scripts | READY FOR DEPLOYMENT | `AD-VALIDATION.PS1` and `WS-VALIDATION.PS1` are read-only and require live Windows execution. |
+| Group Policy inventory | OFFLINE TESTED / READY FOR DEPLOYMENT | Eight named policies are machine-validated as two source/package implemented and six planned; unsafe domain-root targets are rejected. |
+| Offline acceptance gate | OFFLINE TESTED | `lab/acceptance.py` runs both test suites, Python compilation, shell syntax checks and optional company-media checksum verification; it starts no guests and changes no host state. |
 | Identity lifecycle workflows | READY FOR DEPLOYMENT | Named administrative actions are mapped to the scoped lifecycle script with secure-password and `-WhatIf` procedures. |
 | WEF, Sysmon, OPNsense and DFIR runbooks | READY FOR DEPLOYMENT | Operator procedures, scoped Sysmon pilot and evidence template exist; no collector, endpoint telemetry, firewall or evidence guest was changed. |
 | Firewall, DHCP/GPO delivery, FS01, SIEM, Ansible, DFIR guest | PLANNED / READY FOR DEPLOYMENT | Documentation, templates and the [sanitized live-evidence checklist](LIVE-EVIDENCE-CHECKLIST.md) exist; live mutation is deliberately deferred. |
