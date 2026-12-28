@@ -39,3 +39,18 @@ class CoreChecks(unittest.TestCase):
                 c.inspect_guest("FW01", Path("demo.iso"))
             self.assertEqual(run.call_args.args[-2:], ("--print-xml", "1"))
             run.assert_called_once()
+
+    def test_pool_is_forwarded_to_capacity_and_guest_checks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pool = Path(tmp)
+            with patch.object(c.shutil, "disk_usage") as disk_usage:
+                disk_usage.return_value.free = 500 * 2**30
+                with patch.object(c.Path, "read_text", return_value="MemAvailable: 999999999 kB"):
+                    c.capacity(pool)
+                disk_usage.assert_called_once_with(pool)
+            with patch.object(c, "check_media"), patch.object(c.lab, "check_host") as check_host, \
+                    patch.object(c.lab, "run", return_value="<domain/>"):
+                with self.assertRaises(ValueError):
+                    c.inspect_guest("FW01", Path("demo.iso"), pool)
+                check_host.assert_called_once_with("FW01", pool)
+

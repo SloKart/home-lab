@@ -50,18 +50,18 @@ def check_media(path):
         raise ValueError("No ISO/UDF descriptor found")
 
 
-def capacity():
+def capacity(pool=lab.POOL):
     available = int(Path("/proc/meminfo").read_text().split("MemAvailable:")[1].split()[0])
     if available < (8 + sum(lab.GUESTS[g][1] for g in CORE)) * 1024**2:
         raise ValueError("Need 26 GiB available RAM with host reserve")
-    if shutil.disk_usage(lab.POOL).free < (30 + sum(lab.GUESTS[g][2] for g in CORE)) * 2**30:
+    if shutil.disk_usage(pool).free < (30 + sum(lab.GUESTS[g][2] for g in CORE)) * 2**30:
         raise ValueError("Need 242 GiB free including disk ceilings and reserve")
 
 
-def inspect_guest(name, path):
+def inspect_guest(name, path, pool=lab.POOL):
     check_media(path)
-    lab.check_host(name)
-    xml = lab.run(*lab.command(name, path.resolve()), "--print-xml", "1")
+    lab.check_host(name, pool)
+    xml = lab.run(*lab.command(name, path.resolve(), pool), "--print-xml", "1")
     lab.verify_guest(name, xml)
 
 
@@ -69,6 +69,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in CORE:
         parser.add_argument("--" + name.lower(), type=Path, required=True)
+    parser.add_argument("--pool", type=Path, default=lab.POOL,
+                        help="libvirt image directory (default: /var/lib/libvirt/images)")
     args = vars(parser.parse_args())
     errors = []
 
@@ -87,14 +89,16 @@ def main():
     if not os.access("/dev/kvm", os.R_OK | os.W_OK):
         print("BLOCK KVM not accessible")
         errors.append("KVM")
-    probe("capacity", capacity)
+    pool = args["pool"].resolve()
+    probe("capacity", capacity, pool)
     probe("routes", lambda: check_routes(json.loads(lab.run("ip", "-j", "-4", "route", "show", "table", "all"))))
     probe("WAN plan", lambda: check_uplink(lab.virsh("net-dumpxml", "default")))
     for name in CORE:
-        probe(name, inspect_guest, name, args[name.lower()])
+        probe(name, inspect_guest, name, args[name.lower()], pool)
     print("No guests started. Verify ISO checksums, editions and firewall policy separately.")
     return int(bool(errors))
 
 
 if __name__ == "__main__":
     sys.exit(main())
+

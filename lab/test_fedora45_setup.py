@@ -1,5 +1,4 @@
 import pathlib
-import re
 import unittest
 import xml.etree.ElementTree as ET
 
@@ -28,6 +27,8 @@ class FedoraSetupScriptTests(unittest.TestCase):
         self.assertIn("--disablerepo='*'", self.text)
         self.assertIn("--enablerepo=fedora", self.text)
         self.assertIn("--enablerepo=updates", self.text)
+        self.assertIn("dnf --assumeno --disablerepo", self.text)
+        self.assertNotIn("dnf -y --assumeno", self.text)
         self.assertNotIn("rpmfusion", self.text.lower())
 
     def test_conflict_checks_precede_bridge_creation(self):
@@ -59,6 +60,8 @@ class FedoraSetupScriptTests(unittest.TestCase):
     def test_route_hash_and_connectivity_are_checked_before_and_after(self):
         self.assertIn("ROUTES_BEFORE_SHA256", self.text)
         self.assertIn("ROUTES_AFTER_SHA256", self.text)
+        self.assertIn("IPV6_ROUTES_BEFORE_SHA256", self.text)
+        self.assertIn("IPV6_ROUTES_AFTER_SHA256", self.text)
         self.assertIn("HOST_ROUTE_HASH_UNCHANGED=yes", self.text)
         self.assertGreaterEqual(self.text.count("ip route get 1.1.1.1"), 2)
         self.assertIn("DNS_BEFORE", self.text)
@@ -67,8 +70,10 @@ class FedoraSetupScriptTests(unittest.TestCase):
     def test_rollback_is_scoped(self):
         self.assertIn("CREATED_BRIDGE=1", self.text)
         self.assertIn("DEFINED_NETWORK=1", self.text)
-        self.assertIn("STARTED_NETWORK=1", self.text)
-        self.assertIn('[[ -z "$ports" ]]', self.text)
+        self.assertIn("BRIDGE_OWNED=1", self.text)
+        self.assertIn("ownership_unverified", self.text)
+        self.assertIn("port_check_failed", self.text)
+        self.assertIn("delete_not_verified", self.text)
         self.assertIn("package_and_service_changes_retained=true", self.text)
 
     def test_network_xml_has_no_host_ip_or_forwarding(self):
