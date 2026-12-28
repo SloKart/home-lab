@@ -59,6 +59,7 @@ def build_report(artifact: Path | None = None, require_artifact: bool = False) -
         command_result("checks test suite", [sys.executable, "-m", "unittest", "discover", "-s", "checks", "-q"]),
         command_result("lab test suite", [sys.executable, "-m", "unittest", "discover", "-s", "lab", "-q"]),
         command_result("Python compilation", [sys.executable, "-m", "compileall", "-q", "checks", "lab"]),
+        command_result("credential safety scan", [sys.executable, "lab/security_scan.py"]),
     ]
     for script in sorted((ROOT / "lab" / "01-virtualization-kvm").glob("*.sh")):
         checks.append(command_result(f"shell syntax: {script.name}", ["bash", "-n", str(script)]))

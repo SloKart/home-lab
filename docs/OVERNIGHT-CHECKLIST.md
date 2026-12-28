@@ -14,6 +14,7 @@ claim of live deployment.
 - [x] Add machine-validated network and Group Policy inventories.
 - [x] Add a single offline acceptance harness and CI media gate.
 - [x] Publish the CI acceptance JSON as a downloadable workflow artifact.
+- [x] Add a high-confidence credential safety scan to the acceptance gate.
 - [x] Add machine-validated RTO/RPO and recovery-source controls.
 - [x] Add file-service, monitoring, recovery and portfolio operator guidance.
 - [x] Add preview-capable FS01, WS02, LNX01 and SOC01 guest definitions.
@@ -25,7 +26,7 @@ claim of live deployment.
 ## Evidence boundary
 
 The current checkout contains prior live evidence for DC01/WS01 domain
-enrollment. The final offline regression is 99 tests (93 lab + 6 checks), and
+enrollment. The final offline regression is 101 tests (95 lab + 6 checks), and
 SK-Company-v14.iso has a verified SHA-256 sidecar. Company deployment, GPO
 delivery, FS01 migration, monitoring and recovery remain offline-tested or
 ready-for-deployment until an operator runs them in the isolated Windows lab

@@ -35,6 +35,8 @@ the deployment log and local tests; future work must stay labeled as such.
   categories, departments and asset lifecycle state.
 - Added deterministic synthetic event risk scoring and JSON analyst handoff
   output while preserving the explicit simulated/live evidence boundary.
+- Added a conservative credential-safety scan to the offline acceptance gate,
+  including regression tests for safe placeholders and suspicious literals.
 
 Do not claim production deployment, live GPO delivery, a functioning SIEM,
 or professional employment experience from this repository alone.

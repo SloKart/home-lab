@@ -18,8 +18,9 @@ for the boundary between live evidence and prepared work.
 Run the complete safe offline gate from the repository root with
 `python3 lab/acceptance.py --artifact artifacts/SK-Company-v14.iso --require-artifact
 --json /tmp/home-lab-acceptance.json`. It runs both test suites, compiles the
-Python sources, checks shell syntax and verifies the company ISO sidecar; it
-does not start guests or change host/network state.
+Python sources, checks shell syntax, scans for high-confidence accidental
+credentials and verifies the company ISO sidecar; it does not start guests or
+change host/network state.
 
 ## Project highlights
 
