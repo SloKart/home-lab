@@ -18,7 +18,7 @@ free -h
 ip route
 ```
 
-The inventory only looks at filenames in that directory. Verify publisher checksums and actual editions. Identify the forensic image before attaching it. A forensic appliance or live-only ISO may require import or live boot instead. Never attach a host device or original evidence disk. Confirm Windows 11 is a domain-capable edition. The design targets Server 2025 Desktop Experience and Security Onion 2.4 Standalone. Recheck the vendor's version-specific guidance if your media differs.
+The inventory only looks at filenames in that directory. Verify publisher checksums and actual editions. Identify the forensic image before attaching it. A forensic appliance or live-only ISO may require import or live boot instead. Never attach a host device or original evidence disk. Confirm Windows 11 is a domain-capable edition. The design targets Server 2025 Desktop Experience and Security Onion 3.1 Standalone. Recheck the vendor's version-specific guidance if your media differs.
 
 | Guest | vCPU | RAM GiB | Disk GiB | Interface order |
 | --- | ---: | ---: | ---: | --- |
@@ -47,6 +47,19 @@ sudo virsh -c qemu:///system net-dumpxml ovs-lab
 ```
 
 The initial port list must be empty. Never add a physical uplink, host IP or host route to this bridge. Check that NetworkManager has not assigned it a connection. Leave libvirt's existing default NAT network separate. Confirm it is actually NAT and its range is compatible with the [firewall plan](02-network-firewall-vpn/README.md). No automatic network start is configured. After a host reboot start the lab network before starting guests.
+
+### Check all three core guests before first install
+
+Run from the repository root **after** the isolated switch is prepared and **before** any of the three guests exists. Replace the three paths. Use a reviewed local checkout and an account authorized to read the system hypervisor and bridge.
+
+```bash
+python3 lab/core_check.py --fw01 /path/to/OPNsense.iso \
+  --dc01 /path/to/server.iso --ws01 /path/to/windows11.iso
+```
+
+This checks media descriptors, not authenticity. Compare published digests first. A BLOCK result means the inputs or host need review. The check requires 26 GiB of available RAM and 242 GiB of free storage including reserves. It requests installer XML without starting the guests. If the default NAT pool includes .2, leave WAN disconnected and resolve the address conflict first. Avoid changing a shared default network for this lab. Do not publish preflight output with local paths.
+
+Fedora package check: `rpm -q virt-manager virt-install libvirt-daemon-kvm openvswitch swtpm edk2-ovmf`. The GUI and virt-install are separate packages.
 
 ## 3. Create one guest at a time
 
@@ -80,5 +93,5 @@ Use matching profiles for start and stop. Stop dependent machines first. Never s
 ## References
 
 - [libvirt network XML](https://libvirt.org/formatnetwork.html) · [QEMU hook lifecycle](https://libvirt.org/hooks.html) · [OVS mirroring](https://docs.openvswitch.org/en/latest/faq/configuration/)
-- [Security Onion sizing](https://docs.securityonion.net/en/2.4/hardware.html) · [Agent mode](https://docs.securityonion.net/en/2.4/elastic-agent.html) · [Firewall](https://docs.securityonion.net/en/2.4/firewall.html)
+- [Security Onion sizing](https://docs.securityonion.net/en/3/main/hardware/) · [Agent mode](https://docs.securityonion.net/en/3/main/elastic-agent/) · [Firewall](https://docs.securityonion.net/en/3/main/firewall/)
 - [Windows Server release information](https://learn.microsoft.com/en-us/windows-server/get-started/windows-server-release-info)
