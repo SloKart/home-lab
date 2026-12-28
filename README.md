@@ -34,6 +34,11 @@ Package a portable sanitized handoff with
 excludes installation media, virtual disks, credentials, host diagnostics and
 raw live logs.
 
+When an authorized host session becomes available, start with the non-mutating
+readiness diagnostic: `python3 lab/doctor.py --json`. It reports KVM access,
+libvirt authentication, OVS permissions, route conflicts and required guest
+visibility; add `--strict` when a blocked result should fail an operator gate.
+
 ## Project highlights
 
 | Project | What I worked on |
