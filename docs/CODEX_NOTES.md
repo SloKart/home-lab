@@ -21,6 +21,7 @@
 - [x] Add read-only FS01 storage/ACL reporting, explicit access tests and a scoped print-services plan.
 - [x] Add a scoped Sysmon deployment and validation plan for WS01/WS02.
 - [x] Add separate stdout-generated exercise and solution views for service-desk tickets.
+- [x] Include a fictional contractor in the 30-person roster with a non-privileged access role.
 - [ ] Obtain live Windows validation for the new company package.
 - [ ] Complete privileged host/hypervisor inventory when an authorized session is available.
 - [ ] Validate GPO delivery, FS01 migration, firewall policy, SIEM ingestion and backup recovery in the isolated lab.

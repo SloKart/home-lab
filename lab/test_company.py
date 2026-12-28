@@ -25,6 +25,9 @@ class CompanyPlanTests(unittest.TestCase):
         self.assertEqual(len({row['Sam'] for row in self.rows}), 30)
         self.assertEqual(len({row['EmployeeId'] for row in self.rows}), 30)
         self.assertEqual({row['Dept'] for row in self.rows}, {'Executive', 'HR', 'Finance', 'IT', 'Engineering', 'Operations'})
+        contractors = [row for row in self.rows if row['EmploymentStatus'] == 'Contractor']
+        self.assertEqual(len(contractors), 1)
+        self.assertEqual(contractors[0]['AccessRole'], 'Engineering-Contractor')
 
     def test_manager_references_form_a_rooted_hierarchy(self):
         names = {row['Sam'] for row in self.rows}

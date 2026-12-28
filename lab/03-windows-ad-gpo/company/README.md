@@ -16,10 +16,10 @@ From this directory run
 ```bash
 python3 -m venv /tmp/sk-company-venv
 /tmp/sk-company-venv/bin/python -m pip install pycdlib==1.23.0
-/tmp/sk-company-venv/bin/python build.py --output /home/slokart/Downloads/SK-Company-v12.iso
+/tmp/sk-company-venv/bin/python build.py --output /home/slokart/Downloads/SK-Company-v13.iso
 ```
 
-The builder reads the committed PowerShell, CSV, workflow, command-wrapper and synthetic document sources, refuses to overwrite an existing image, verifies every file read back from the ISO, and writes a sidecar SHA-256 and source manifest next to the image. ISO timestamps may vary. Keep generated media and sidecars out of Git. The output above produces `/home/slokart/Downloads/SK-Company-v12.iso`, `/home/slokart/Downloads/SK-Company-v12.iso.sha256` and `/home/slokart/Downloads/SK-Company-v12.manifest.txt`.
+The builder reads the committed PowerShell, CSV, workflow, command-wrapper and synthetic document sources, refuses to overwrite an existing image, verifies every file read back from the ISO, and writes a sidecar SHA-256 and source manifest next to the image. ISO timestamps may vary. Keep generated media and sidecars out of Git. The output above produces `/home/slokart/Downloads/SK-Company-v13.iso`, `/home/slokart/Downloads/SK-Company-v13.iso.sha256` and `/home/slokart/Downloads/SK-Company-v13.manifest.txt`.
 
 ## Run in the isolated lab
 

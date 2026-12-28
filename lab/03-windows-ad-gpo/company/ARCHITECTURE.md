@@ -43,6 +43,11 @@ common read/change resources, while `SK-G-Management` contains the three
 Executive accounts and four department managers for the management-only
 share.
 
+The roster includes one fictional engineering contractor. Contractors remain
+ordinary users, receive only the approved department role, and require the
+same manager, asset and offboarding review as employees; contractor status
+never grants administrative access.
+
 | Resource | SMB principal | NTFS principal | Access | Scope |
 | --- | --- | --- | --- | --- |
 | `\\DC01\SK-HR` | `SK-L-HR` | `SK-L-HR` | Change / Modify | HR |
