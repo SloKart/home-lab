@@ -7,7 +7,7 @@ from pathlib import Path
 import pycdlib
 
 ROOT = Path(__file__).parent
-MEDIA_VERSION = '11'
+MEDIA_VERSION = '12'
 
 
 def main():

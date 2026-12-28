@@ -17,6 +17,7 @@ class CompanyPlanTests(unittest.TestCase):
         cls.ad_validation = (ROOT / 'AD-VALIDATION.PS1').read_text(encoding='utf-8')
         cls.ws_validation = (ROOT / 'WS-VALIDATION.PS1').read_text(encoding='utf-8')
         cls.cmdlets = (ROOT / 'IDENTITY-CMDLETS.PS1').read_text(encoding='utf-8')
+        cls.workflows = (ROOT / 'IDENTITY-WORKFLOWS.md').read_text(encoding='utf-8')
         cls.builder = (ROOT / 'build.py').read_text(encoding='utf-8')
 
     def test_roster_is_complete_and_unique(self):
@@ -109,6 +110,11 @@ class CompanyPlanTests(unittest.TestCase):
         self.assertIn('SupportsShouldProcess=$true', self.cmdlets)
         self.assertIn("'IDENTITY-CMDLETS.PS1'", self.builder)
         self.assertNotRegex(self.cmdlets, r"""(?i)(password|secret)\s*=\s*['"]""")
+
+    def test_workflows_confirm_removed_access(self):
+        self.assertIn('Confirm removal of inappropriate access', self.workflows)
+        self.assertIn('Get-ADGroupMember -Identity', self.workflows)
+        self.assertIn('stale session', self.workflows)
 
     def test_lifecycle_prevalidates_new_roster_before_creating_accounts(self):
         self.assertIn('Get-ReviewedRows $CsvPath', self.lifecycle)

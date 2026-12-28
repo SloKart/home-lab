@@ -117,3 +117,24 @@ Get-LabEmployeeAccess -SamAccountName 'sk.hr'
 Use the asset offboarding checklist in `lab/10-assets/asset_tools.py` and
 record the ticket/approval separately. Do not remove a user or unrelated
 group as an improvised rollback.
+
+## 8. Confirm removal of inappropriate access
+
+After an approved transfer or access correction, inspect both the old and new
+role paths. The old global group must be absent, the new global group must be
+present, and the account's effective resource groups must match the approved
+access review.
+
+```powershell
+Set-LabEmployeeDepartment -SamAccountName 'sk.hr' -Department Finance -WhatIf
+Set-LabEmployeeDepartment -SamAccountName 'sk.hr' -Department Finance
+Get-LabEmployeeAccess -SamAccountName 'sk.hr'
+Get-LabGroupMembership -SamAccountName 'sk.hr'
+Get-ADGroupMember -Identity 'SK-G-HR'
+Get-ADGroupMember -Identity 'SK-G-Finance'
+```
+
+Then sign out and sign in again on WS01 and run `ACCESS.CMD`. Record both the
+denied old-share test and the successful new-share test. If a stale session,
+Kerberos ticket or direct ACL still grants access, stop and investigate; do
+not improvise a direct user ACL or delete an unrelated group.

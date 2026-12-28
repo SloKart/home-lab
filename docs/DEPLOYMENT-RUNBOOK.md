@@ -12,7 +12,7 @@ cd /home/slokart/Development/home-lab
 python3 -m unittest discover -s checks -v
 python3 -m unittest discover -s lab -v
 python3 lab/virtlab.py --media /home/slokart/Downloads
-sha256sum /home/slokart/Development/home-lab/artifacts/SK-Company-v11.iso
+sha256sum /home/slokart/Development/home-lab/artifacts/SK-Company-v12.iso
 ```
 
 In Virtual Machine Manager:
