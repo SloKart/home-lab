@@ -2,13 +2,19 @@
 
 **Status:** Exercise specification. No live incident or capture is claimed. Use only lab-owned endpoints and synthetic records.
 
+See the [defensive monitoring plan](MONITORING-PLAN.md) and run the offline
+fixture review with `python3 lab/05-siem-and-ir/analyze_events.py --high-signal`.
+For an evidence-friendly handoff, use
+`python3 lab/05-siem-and-ir/analyze_events.py --json`; it adds deterministic
+event risk weights and a priority-ordered copy of the synthetic records.
+
 ## Case 01 · Is it DNS or the web service?
 
 **Ticket:** A user can reach the status page by address but not by name. Decide whether the problem is the name, route, service or endpoint. Reuse the [offline exercise](../../README.md#when-did-service-recover) to practice the distinction.
 
-1. Record UTC time on WS01, DC01, FW01 and SO01. Resolve clock differences before correlating events.
+1. Record UTC time on WS01, DC01, FW01 and SOC01. Resolve clock differences before correlating events.
 2. On DC01, create a lab DNS A record for `portal.ad.slokart.lab` pointing to SRV01 at `10.10.30.10`. On FW01 allow only WS01 to that address on TCP 80 for the exercise. Verify Nginx is listening and UFW permits the request. Keep all other CORP to DMZ traffic denied.
-3. On SO01 use Security Onion **Standalone**. Use the management NIC for SOC and the unnumbered capture NIC for the mirror. Allow only lab agents and the admin workstation in the relevant host groups. Confirm Fleet health separately from network capture. On FW01 check the firewall log, and verify syslog ingestion separately with the receiver configured.
+3. On SOC01 use Security Onion **Standalone**. Use the management NIC for SOC and the unnumbered capture NIC for the mirror. Allow only lab agents and the admin workstation in the relevant host groups. Confirm Fleet health separately from network capture. On FW01 check the firewall log, and verify syslog ingestion separately with the receiver configured.
 4. On WS01 run the following benign controls. The missing hostname should have no record or wildcard. Confirm it returns NXDOMAIN rather than a timeout.
 
 ```powershell

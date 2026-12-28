@@ -1,0 +1,5 @@
+SLOKART TECHNOLOGIES | FICTIONAL LAB DOCUMENT
+
+This document is synthetic training content for the isolated home lab.
+It contains no real employee, customer, financial or medical information.
+Use the company share permissions exercise to test read access.

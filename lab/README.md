@@ -14,6 +14,7 @@ From the repository root run the following as your normal user. Python 3.11+ suf
 
 ```bash
 python3 lab/virtlab.py --media "$HOME/Downloads"
+python3 lab/01-virtualization-kvm/lab_inventory.py --media "$HOME/Downloads"
 python3 -m unittest discover -s lab -v
 python3 -m unittest discover -s checks -v
 virt-host-validate qemu
@@ -31,12 +32,15 @@ The inventory only looks at filenames in that directory. Verify publisher checks
 | FW01 | 2 | 4 | 32 | trunk, default NAT down |
 | DC01 | 2 | 6 | 80 | corp |
 | WS01 | 4 | 8 | 100 | corp |
+| FS01 | 4 | 8 | 120 | corp |
+| WS02 | 4 | 8 | 100 | corp |
+| LNX01 | 2 | 4 | 48 | mgmt |
 | SRV01 | 2 | 4 | 48 | dmz |
-| SO01 | 6 | 32 | 300 | mgmt, span |
+| SOC01 (legacy SO01) | 6 | 32 | 300 | mgmt, span |
 | DFIR01 | 4 | 8 | 96 | none |
 | KALI01 | 2 | 4 | 50 | attack down |
 
-**Core:** 18 GiB. **Core + web:** 22 GiB. **Monitoring:** 54 GiB across five guests. Keep DFIR01 and KALI01 off until needed. Full disk ceilings total 706 GiB before snapshots, ISOs, host files and evidence. Sparse files grow. Keep separate headroom for captures and stop recording before the host fills. The installer checks only the selected guest and reserves 30 GiB of disk and 8 GiB of available RAM. It cannot guarantee future capacity.
+**Core:** 14 GiB. **Business:** 30 GiB. **Security target:** 70 GiB across seven guests. Keep DFIR01 and KALI01 off until needed. Full disk ceilings total 974 GiB before snapshots, ISOs, host files and evidence. Sparse files grow. Keep separate headroom for captures and stop recording before the host fills. The installer checks only the selected guest and reserves 30 GiB of disk and 8 GiB of available RAM. It cannot guarantee future capacity.
 
 ## 2. Prepare the dedicated switch
 
@@ -83,7 +87,7 @@ The helper checks rendered XML before launching. If a local virt-install version
 2. **DC01** — Install Server Desktop Experience on CORP. Rename the fresh guest DC01 and reboot. Verify a single active adapter and no conflicting address. Review the [PowerShell file](03-windows-ad-gpo/provision-ad-and-gpos.ps1), then dot-source it in elevated Windows PowerShell and call `Invoke-Stage1PromoteDC`. After promotion and reboot, dot-source again and call `Invoke-Stage2ConfigureAD`. Each stage is intended for a fresh system. Do not rerun blindly after a partial failure. Use unique lab-only passwords. Validate DHCP authorization and DNS before joining a workstation.
 3. **WS01** — Join the lab domain after checking the lease, time and DC DNS. Move its computer object to Corp-Workstations. Verify domain trust with `Test-ComputerSecureChannel`, then inspect `gpresult /r /scope computer` as administrator. Verify local admin password backup metadata without exposing the password. Enable process creation auditing on the endpoint via policy if required. DC-only audit settings are insufficient.
 4. **SRV01** — Install Ubuntu on DMZ with static addressing. Check console fallback and key login for labadmin before applying [Ansible](04-linux-server-ansible/harden-dmz.yml). Use a dedicated one-host inventory and community.general. Run syntax check and check mode first. Confirm effective SSH settings with `sshd -T`, then test a second admin session before dropping the first. Verify the Nginx page, audit rules and log receipt.
-5. **SO01** — Before booting, assign the capture adapter the XML target `<target dev='so01-span'/>` and portgroup span, as in the helper. Keep this NIC unnumbered. For automatic mirroring review the [optional hook](01-virtualization-kvm/qemu-span-hook.sh). On systems supporting qemu.d, install a separate executable under /etc/libvirt/hooks/qemu.d/ without replacing existing hooks, restore its SELinux context, and arrange a maintenance restart of the relevant libvirt daemon if required. Check for previous lab mirrors before installing. No stale mirrors are removed automatically. Confirm the mirror and both NICs using `sudo ovs-vsctl list Mirror` and `sudo ovs-vsctl show`. Confirm an actual DNS transaction reaches Zeek. Mirror configuration alone is not proof. Use the [first ticket](05-siem-and-ir/README.md).
+5. **SOC01** (legacy `SO01`) — Before booting, assign the capture adapter the XML target `<target dev='soc01-span'/>` and portgroup span, as in the helper. Keep this NIC unnumbered. For an existing historical SO01 guest, retain its `so01-span` target. For automatic mirroring review the [optional hook](01-virtualization-kvm/qemu-span-hook.sh). On systems supporting qemu.d, install a separate executable under /etc/libvirt/hooks/qemu.d/ without replacing existing hooks, restore its SELinux context, and arrange a maintenance restart of the relevant libvirt daemon if required. Check for previous lab mirrors before installing. No stale mirrors are removed automatically. Confirm the mirror and both NICs using `sudo ovs-vsctl list Mirror` and `sudo ovs-vsctl show`. Confirm an actual DNS transaction reaches Zeek. Mirror configuration alone is not proof. Use the [first ticket](05-siem-and-ir/README.md).
 6. **DFIR01 / KALI01** — Optional. Keep evidence analysis offline and VLAN 99 quarantined. Use synthetic artifacts only. This build does not require any offensive tools.
 
 ## 4. Repeat and recover
@@ -93,6 +97,15 @@ bash lab/01-virtualization-kvm/labctl.sh status core
 bash lab/01-virtualization-kvm/labctl.sh start core
 bash lab/01-virtualization-kvm/labctl.sh stop core
 ```
+
+The controller accepts the read-only planning profiles `core`, `business`,
+`security` and `forensics` (the historical names `gateway-core`, `web`, `soc`
+and `offline` remain aliases). `core` starts DC01 and WS01; `business` starts
+DC01, WS01, FS01 and WS02; `security` adds FW01 and SOC01; `forensics`
+selects DFIR01 only. These commands still require an explicit operator
+invocation and confirmations for FW01/DC01.
+See [the profile notes](01-virtualization-kvm/PROFILES.md) before changing
+which guests run together.
 
 Use matching profiles for start and stop. Stop dependent machines first. Never stop a shared gateway under a running workload. For the first baseline, shut down cleanly and back up the entire set including VM XML, disks, UEFI variables and TPM state to private storage. Test restore on an isolated copy. Avoid reverting only a domain controller. For rollback of the **new network only**, shut down all attached guests, confirm no ports or consumers remain, then stop and undefine only the lab network and remove only the bridge you created. Keep disks intact.
 

@@ -1,0 +1,13 @@
+{
+  "private_storage_required": true,
+  "snapshots_are_backups": false,
+  "operator_approval_required_before_restore": true,
+  "services": [
+    {"service": "DC01 AD/DNS", "rto_hours": 4, "rpo_hours": 24, "sources": ["Windows Server Backup system-state", "reviewed VM XML and disk copy"], "restore_steps": ["restore or rebuild according to AD-aware procedure", "verify DNS SRV records", "verify SYSVOL and NETLOGON", "verify time and secure channel"]},
+    {"service": "FS01 shares", "rto_hours": 4, "rpo_hours": 24, "sources": ["file-level or volume backup", "reviewed FS01 VM configuration"], "restore_steps": ["restore to isolated path", "verify SMB and NTFS group permissions", "run authorized and unauthorized access tests", "cut over only after approval"]},
+    {"service": "WS01/WS02", "rto_hours": 8, "rpo_hours": 24, "sources": ["reviewed Windows media", "approved user-data backup"], "restore_steps": ["rebuild from reviewed media", "join the domain", "validate secure channel", "validate scoped GPO"]},
+    {"service": "LNX01", "rto_hours": 4, "rpo_hours": 24, "sources": ["Ansible source", "configuration and data backup"], "restore_steps": ["restore data to an isolated guest", "run Ansible syntax check and check mode", "validate SSH hardening and logging", "open an admin session before closing the old one"]},
+    {"service": "Monitoring", "rto_hours": 8, "rpo_hours": 24, "sources": ["configuration export", "regenerable synthetic fixtures"], "restore_steps": ["restore configuration on an isolated guest", "verify collector health", "verify one benign endpoint event", "record telemetry gaps"]}
+  ],
+  "forbidden_shortcuts": ["snapshot-only-restore", "unreviewed-domain-controller-snapshot", "publishing-recovery-keys"]
+}

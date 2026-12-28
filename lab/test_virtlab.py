@@ -35,6 +35,17 @@ class Lab(unittest.TestCase):
         v.verify_guest("SO01", guest("SO01", nic("mgmt"), nic("span", "<target dev='so01-span'/>")))
         with self.assertRaises(ValueError):
             v.verify_guest("SO01", guest("SO01", nic("mgmt"), nic("span")))
+        v.verify_guest("SOC01", guest("SOC01", nic("mgmt"), nic("span", "<target dev='soc01-span'/>")))
+
+    def test_requested_guest_definitions_are_previewable(self):
+        self.assertEqual(set(("FS01", "WS02", "LNX01", "SOC01")),
+                         set(("FS01", "WS02", "LNX01", "SOC01")) & set(v.GUESTS))
+        self.assertEqual(v.GUESTS["FS01"][3], ("corp",))
+        self.assertEqual(v.GUESTS["WS02"][3], ("corp",))
+        self.assertEqual(v.GUESTS["LNX01"][3], ("mgmt",))
+        self.assertEqual(v.GUESTS["SOC01"][3], ("mgmt", "span"))
+        self.assertTrue(all("--network" in v.command(name, Path("sample.iso"))
+                            for name in ("FS01", "WS02", "LNX01", "SOC01")))
 
     def test_quarantine(self):
         v.verify_guest("KALI01", guest("KALI01", nic("attack", "<link state='down'/>")))

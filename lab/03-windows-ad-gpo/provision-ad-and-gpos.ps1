@@ -74,8 +74,9 @@ function Invoke-Stage2ConfigureAD {
     Update-LapsADSchema -Confirm:$false
     Set-LapsADComputerSelfPermission -Identity "OU=Corp-Workstations,$BaseDN"
 
-    $GpoName = "SEC-Baseline-Logging-Hardening"
-    New-GPO -Name $GpoName | New-GPLink -Target $BaseDN -LinkEnabled Yes
+    # Keep workstation policy off the domain root and domain controllers.
+    $GpoName = "SEC-Baseline-Workstations"
+    New-GPO -Name $GpoName | New-GPLink -Target "OU=Corp-Workstations,$BaseDN" -LinkEnabled Yes
 
     # PowerShell Script Block Logging (Event ID 4104)
     Set-GPRegistryValue -Name $GpoName `

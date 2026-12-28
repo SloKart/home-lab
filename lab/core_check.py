@@ -44,8 +44,10 @@ def check_media(path):
     if path.suffix.lower() != ".iso" or not path.is_file():
         raise ValueError("Missing uncompressed ISO")
     with path.open("rb") as f:
-        f.seek(16 * 2048)
-        marks = {f.read(2048)[1:6] for _ in range(16)}
+        marks = set()
+        for sector in range(16, 32):
+            f.seek(sector * 2048)
+            marks.add(f.read(2048)[1:6])
     if not marks.intersection({b"CD001", b"BEA01", b"NSR02", b"NSR03"}):
         raise ValueError("No ISO/UDF descriptor found")
 

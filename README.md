@@ -2,7 +2,42 @@
 
 I built a Windows Server 2025 Active Directory domain on Fedora KVM, automated Windows 11 enrollment with PowerShell, and verified workstation membership and the computer secure channel after reboot.
 
+**Current state:** live domain enrollment is documented; company automation,
+synthetic operations records, event analysis and evidence tooling are offline
+tested or ready for deployment. See the [validation status](docs/VALIDATION-STATUS.md)
+for the boundary between live evidence and prepared work.
+
 **[Read the deployment and troubleshooting log](lab/03-windows-ad-gpo/domain-join.md)** · [Enrollment automation](lab/03-windows-ad-gpo/ws01.py) · [Build guide](lab/README.md)
+
+[Company identity model](lab/03-windows-ad-gpo/company/ARCHITECTURE.md) ·
+[Operations and recovery](docs/OPERATIONS-AND-RECOVERY.md) ·
+[Architecture](docs/ARCHITECTURE.md) · [Deployment runbook](docs/DEPLOYMENT-RUNBOOK.md) ·
+[Security operations](docs/SECURITY-OPERATIONS.md) · [Backup and recovery](docs/BACKUP-DR.md) ·
+[Portfolio guide](docs/PORTFOLIO-GUIDE.md) · [Interview guide](docs/INTERVIEW-GUIDE.md)
+
+Run the complete safe offline gate from the repository root with
+`python3 lab/acceptance.py --artifact artifacts/SK-Company-v14.iso --require-artifact
+--json /tmp/home-lab-acceptance.json`. It runs both test suites, compiles the
+Python sources, checks shell syntax, scans for high-confidence accidental
+credentials and verifies the company ISO sidecar; it does not start guests or
+change host/network state.
+
+Generate a portfolio-ready static command center with
+`python3 lab/dashboard.py --output /tmp/home-lab-dashboard.html
+--acceptance-report /tmp/home-lab-acceptance.json`. The dashboard is built
+only from offline fixtures and validated plans; it never contacts a guest.
+
+Package a portable sanitized handoff with
+`python3 lab/evidence_bundle.py --output /tmp/home-lab-offline-evidence.zip
+--acceptance-report /tmp/home-lab-acceptance.json
+--dashboard /tmp/home-lab-dashboard.html`. The bundle includes a manifest and
+excludes installation media, virtual disks, credentials, host diagnostics and
+raw live logs.
+
+When an authorized host session becomes available, start with the non-mutating
+readiness diagnostic: `python3 lab/doctor.py --json`. It reports KVM access,
+libvirt authentication, OVS permissions, route conflicts and required guest
+visibility; add `--strict` when a blocked result should fail an operator gate.
 
 ## Project highlights
 
@@ -31,12 +66,12 @@ flowchart TB
     FW["FW01: OPNsense Firewall<br/>WAN .122.2 | 802.1Q Trunk | WG :51820"]
     OVS[["Open vSwitch: ovs-lab<br/>802.1Q VLANs + Auto SPAN Mirror"]]
 
-    MGMT["VLAN 10 - MGMT<br/>10.10.10.0/24<br/>SO01 (.10)"]
+    MGMT["VLAN 10 - MGMT<br/>10.10.10.0/24<br/>SOC01 (.10)"]
     CORP["VLAN 20 - CORP<br/>10.10.20.0/24<br/>DC01 Server 2025 (.10) | WS01 Win11"]
     DMZ["VLAN 30 - DMZ<br/>10.10.30.0/24<br/>SRV01 Ubuntu 24.04 (.10)"]
     ATK["VLAN 99 - ATTACK<br/>10.10.99.0/24<br/>KALI01 link down"]
     DFIR["DFIR01 offline | Read-only evidence copy"]
-    SPAN["SPAN Tap (so01-span)<br/>SO01 Sniffing NIC<br/>Zeek + Suricata + PCAP"]
+    SPAN["SPAN Tap (soc01-span)<br/>SOC01 Sniffing NIC<br/>Zeek + Suricata + PCAP"]
 
     Host -- "WireGuard UDP/51820" --> WAN --> FW
     FW -- "802.1Q Trunk" --> OVS
@@ -54,8 +89,11 @@ flowchart TB
 | **FW01** | OPNsense | Trunk / `.1` gateways | Inter-VLAN firewall, WireGuard admin VPN, syslog |
 | **DC01** | Windows Server 2025 | CORP / `10.10.20.10` | AD DS (`ad.slokart.lab`), DNS, DHCP, GPO, LAPS |
 | **WS01** | Windows 11 Pro | CORP / DHCP | Domain endpoint, Sysmon + Elastic Agent |
+| **FS01** | Windows Server 2025 | CORP / static | Member file server and SMB/NTFS access target |
+| **WS02** | Windows 11 Pro | CORP / DHCP | Additional policy and access-test endpoint |
+| **LNX01** | Linux administration guest | MGMT / static | Administrative tooling and WEF planning target |
 | **SRV01** | Ubuntu Server 24.04 | DMZ / `10.10.30.10` | Hardened Nginx portal, `auditd`, Fail2ban |
-| **SO01** | Security Onion 3.1 | MGMT / `10.10.10.10` | SIEM, Elastic Fleet, Zeek, Suricata, PCAP |
+| **SOC01** (legacy `SO01`) | Security Onion 3.1 | MGMT / `10.10.10.10` | SIEM, Elastic Fleet, Zeek, Suricata, PCAP |
 | **DFIR01** | Forensic ISO to verify | Offline | Evidence integrity and timeline review |
 | **KALI01** | Kali Linux | ATTACK / DHCP | Isolated Linux workstation, link down |
 
@@ -63,11 +101,14 @@ flowchart TB
 
 | Module | Scope | Artifacts |
 | --- | --- | --- |
-| **01 — Virtualization & KVM** | Open vSwitch 802.1Q VLANs, optional SPAN mirroring, staged startup | [ovs-lab.xml](lab/01-virtualization-kvm/ovs-lab.xml), [qemu-span-hook.sh](lab/01-virtualization-kvm/qemu-span-hook.sh), [labctl.sh](lab/01-virtualization-kvm/labctl.sh) |
-| **02 — Firewall & VPN** | Zero-trust VLAN ruleset, WireGuard admin tunnel, VirtIO checksum troubleshooting | [Network & Firewall Guide](lab/02-network-firewall-vpn/README.md) |
-| **03 — Windows Server & AD** | AD DS promotion, DHCP, OU/RBAC design, Windows LAPS, Script Block & 4688 auditing | [Domain join](lab/03-windows-ad-gpo/domain-join.md), [enrollment helper](lab/03-windows-ad-gpo/ws01.py), [provision-ad-and-gpos.ps1](lab/03-windows-ad-gpo/provision-ad-and-gpos.ps1) |
+| **01 — Virtualization & KVM** | Open vSwitch 802.1Q VLANs, optional SPAN mirroring, staged startup and read-only inventory | [ovs-lab.xml](lab/01-virtualization-kvm/ovs-lab.xml), [lab inventory](lab/01-virtualization-kvm/lab_inventory.py), [labctl.sh](lab/01-virtualization-kvm/labctl.sh) |
+| **02 — Firewall & VPN** | Machine-validated zero-trust VLAN ruleset, console-first OPNsense deployment and WireGuard admin plan | [Network plan](lab/02-network-firewall-vpn/network-plan.json), [Network & Firewall Guide](lab/02-network-firewall-vpn/README.md), [OPNsense runbook](lab/02-network-firewall-vpn/OPNSENSE-DEPLOYMENT.md) |
+| **03 — Windows Server & AD** | AD DS promotion, DHCP, machine-validated GPO inventory, OU/RBAC design, Windows LAPS, Script Block & 4688 auditing | [GPO inventory](lab/03-windows-ad-gpo/gpo-inventory.json), [Domain join](lab/03-windows-ad-gpo/domain-join.md), [enrollment helper](lab/03-windows-ad-gpo/ws01.py), [provision-ad-and-gpos.ps1](lab/03-windows-ad-gpo/provision-ad-and-gpos.ps1) |
 | **04 — Linux Server & Ansible** | DMZ configuration (key-only SSH, UFW, `auditd`, Fail2ban, rsyslog) | [harden-dmz.yml](lab/04-linux-server-ansible/harden-dmz.yml) |
-| **05 — SIEM & Incident Response** | DNS and HTTP incident triage, offline evidence handoff | [SIEM & IR Runbook](lab/05-siem-and-ir/README.md) |
+| **05 — SIEM & Incident Response** | Synthetic event analysis, WEF deployment plan and offline evidence handoff | [SIEM & IR Runbook](lab/05-siem-and-ir/README.md), [WEF plan](lab/05-siem-and-ir/WEF-PLAN.md) |
+| **06 — File services & operations** | Scoped GPOs, FS01 migration target, resource profiles and synthetic operations | [GPO plan](lab/03-windows-ad-gpo/GPO-PLAN.md), [FS01 script](lab/03-windows-ad-gpo/FS01-file-services.ps1), [resource plan](lab/01-virtualization-kvm/PROFILES.md) |
+| **07 — Linux administration** | Future LNX01 hardening, read-only health checks and Ansible deployment safety | [LNX01 plan](lab/04-linux-server-ansible/LNX01-PLAN.md), [health check](lab/04-linux-server-ansible/linux-health.sh) |
+| **Operations & evidence** | Synthetic tickets/assets, asset proposals, event analysis, recovery objectives and SHA-256 manifests | [operations.py](lab/operations.py), [recovery plan](lab/08-backup-recovery/recovery-plan.json), [asset tools](lab/10-assets/asset_tools.py), [event fixtures](lab/05-siem-and-ir/events.csv), [evidence tool](lab/07-dfir/evidence_manifest.py) |
 
 ---
 

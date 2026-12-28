@@ -1,0 +1,13 @@
+{
+  "domain": "ad.slokart.lab",
+  "policies": [
+    {"name": "SEC-Baseline-Workstations", "target": "OU=Corp-Workstations,DC=ad,DC=slokart,DC=lab", "status": "source-implemented", "controls": ["PowerShell Script Block Logging", "process command-line auditing", "SMB server signing", "Windows LAPS readiness"], "validation": ["gpresult", "auditpol", "Get-SmbServerConfiguration"]},
+    {"name": "SK Demo - user screen lock", "target": "OU=SK-Demo,DC=ad,DC=slokart,DC=lab", "status": "company-package-implemented", "controls": ["15-minute user screen lock"], "validation": ["gpresult /r /scope user"]},
+    {"name": "SEC-Defender-Workstations", "target": "OU=Corp-Workstations,DC=ad,DC=slokart,DC=lab", "status": "planned", "controls": ["real-time protection", "cloud protection", "tamper protection"], "validation": ["Get-MpComputerStatus", "gpresult"]},
+    {"name": "SEC-Firewall-Workstations", "target": "OU=Corp-Workstations,DC=ad,DC=slokart,DC=lab", "status": "planned", "controls": ["domain-profile firewall", "reviewed exceptions"], "validation": ["Get-NetFirewallProfile", "connection test"]},
+    {"name": "SEC-Update-Workstations", "target": "OU=Corp-Workstations,DC=ad,DC=slokart,DC=lab", "status": "planned", "controls": ["maintenance windows", "security update compliance"], "validation": ["gpresult", "Windows Update event log"]},
+    {"name": "SEC-Removable-Media-Workstations", "target": "OU=Corp-Workstations,DC=ad,DC=slokart,DC=lab", "status": "planned", "controls": ["reviewed removable-storage restrictions"], "validation": ["approved-device pilot", "denial event"]},
+    {"name": "SEC-Event-Log-Workstations", "target": "OU=Corp-Workstations,DC=ad,DC=slokart,DC=lab", "status": "planned", "controls": ["reviewed log sizes", "retention", "forwarding prerequisites"], "validation": ["Get-WinEvent -ListLog *", "WEF runtime status"]},
+    {"name": "SEC-Standard-Users", "target": "OU=Corp-Workstations,DC=ad,DC=slokart,DC=lab", "status": "planned", "controls": ["ordinary users excluded from local Administrators"], "validation": ["Get-LocalGroupMember Administrators", "gpresult"]}
+  ]
+}

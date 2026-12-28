@@ -1,0 +1,40 @@
+name: Offline tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run Python tests
+        run: python -m unittest discover -s checks -v && python -m unittest discover -s lab -v
+      - name: Check shell syntax
+        run: bash -n lab/01-virtualization-kvm/*.sh
+      - name: Build and verify company media
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python lab/03-windows-ad-gpo/company/build.py --output /tmp/SK-Company.iso
+          (cd /tmp && sha256sum -c SK-Company.iso.sha256)
+      - name: Run acceptance harness
+        run: python lab/acceptance.py --artifact /tmp/SK-Company.iso --require-artifact --json /tmp/offline-acceptance.json
+      - name: Generate command center dashboard
+        run: python lab/dashboard.py --output /tmp/home-lab-dashboard.html --acceptance-report /tmp/offline-acceptance.json
+      - name: Create sanitized evidence bundle
+        run: python lab/evidence_bundle.py --output /tmp/home-lab-offline-evidence.zip --acceptance-report /tmp/offline-acceptance.json --dashboard /tmp/home-lab-dashboard.html
+      - name: Publish acceptance report
+        uses: actions/upload-artifact@v4
+        with:
+          name: offline-validation-evidence
+          path: |
+            /tmp/offline-acceptance.json
+            /tmp/home-lab-dashboard.html
+            /tmp/home-lab-offline-evidence.zip

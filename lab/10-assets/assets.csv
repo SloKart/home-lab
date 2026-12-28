@@ -1,0 +1,21 @@
+AssetTag,DeviceType,Manufacturer,Model,Serial,AssignedSam,Department,Location,OperatingSystem,Status,AcquisitionDate,WarrantyExpiration,ReplacementDate,LifecycleState
+SK-LT-001,Laptop,Lenovo,ThinkPad T14,SYN-LT-001,sk.hr,HR,HQ,Windows 11 Pro,In Service,2025-01-15,2028-01-15,2029-01-15,Active
+SK-LT-002,Laptop,Lenovo,ThinkPad T14,SYN-LT-002,sk.finance,Finance,HQ,Windows 11 Pro,In Service,2025-01-15,2028-01-15,2029-01-15,Active
+SK-LT-003,Laptop,Dell,Latitude 5450,SYN-LT-003,sk.jkhan,IT,HQ,Windows 11 Pro,In Service,2024-06-20,2027-06-20,2028-06-20,Active
+SK-LT-004,Laptop,HP,EliteBook 840,SYN-LT-004,sk.tsingh,HR,HQ,Windows 11 Pro,In Service,2024-02-01,2027-02-01,2028-02-01,Active
+SK-LT-005,Laptop,Lenovo,ThinkPad T14,SYN-LT-005,sk.azhou,IT,HQ,Windows 11 Pro,In Service,2025-03-10,2028-03-10,2029-03-10,Active
+SK-LT-006,Laptop,Lenovo,ThinkPad T14,SYN-LT-006,sk.jgray,Engineering,HQ,Windows 11 Pro,In Service,2025-03-10,2028-03-10,2029-03-10,Active
+SK-LT-007,Laptop,Dell,Latitude 5450,SYN-LT-007,sk.dstone,Operations,Field,Windows 11 Pro,In Service,2024-08-01,2027-08-01,2028-08-01,Active
+SK-LT-008,Laptop,Dell,Latitude 5450,SYN-LT-008,sk.jortiz,Operations,Field,Windows 11 Pro,In Service,2024-08-01,2027-08-01,2028-08-01,Active
+SK-LT-009,Laptop,Lenovo,ThinkPad P14,SYN-LT-009,sk.mreed,Engineering,HQ,Windows 11 Pro,In Service,2025-04-01,2028-04-01,2029-04-01,Active
+SK-LT-010,Laptop,Lenovo,ThinkPad T14,SYN-LT-010,sk.rcohen,Operations,HQ,Windows 11 Pro,In Service,2025-04-01,2028-04-01,2029-04-01,Active
+SK-LT-011,Laptop,Lenovo,ThinkPad P14,SYN-LT-011,sk.aali,Engineering,HQ,Windows 11 Pro,In Service,2025-04-01,2028-04-01,2029-04-01,Active
+SK-LT-012,Laptop,Dell,Latitude 5450,SYN-LT-012,sk.pdean,Operations,HQ,Windows 11 Pro,In Service,2024-08-01,2027-08-01,2028-08-01,Active
+SK-LT-013,Laptop,HP,EliteBook 840,SYN-LT-013,sk.sross,HR,HQ,Windows 11 Pro,In Service,2024-02-01,2027-02-01,2028-02-01,Active
+SK-LT-014,Laptop,Lenovo,ThinkPad X1,SYN-LT-014,sk.arivera,Executive,HQ,Windows 11 Pro,In Service,2025-05-01,2028-05-01,2029-05-01,Active
+SK-LT-015,Laptop,Dell,Latitude 5450,SYN-LT-015,sk.jwong,Finance,HQ,Windows 11 Pro,In Service,2024-08-01,2027-08-01,2028-08-01,Active
+SK-LT-016,Laptop,Lenovo,ThinkPad P14,SYN-LT-016,sk.owest,Engineering,HQ,Windows 11 Pro,In Service,2025-05-01,2028-05-01,2029-05-01,Active
+SK-LT-017,Laptop,Dell,Latitude 5450,SYN-LT-017,sk.vjones,Operations,Field,Windows 11 Pro,In Service,2024-08-01,2027-08-01,2028-08-01,Active
+SK-DESK-001,Desktop,Lenovo,ThinkCentre M90,SYN-DESK-001,,IT,HQ,Windows 11 Pro,Spare,2025-02-01,2028-02-01,2029-02-01,Stock
+SK-MON-001,Monitor,Dell,P2422H,SYN-MON-001,,IT,HQ,,Spare,2025-02-01,2028-02-01,2029-02-01,Stock
+SK-PRN-001,Printer,Brother,HL-L5210,SYN-PRN-001,,Operations,HQ,,In Service,2025-02-15,2028-02-15,2030-02-15,Active
