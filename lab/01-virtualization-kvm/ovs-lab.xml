@@ -15,7 +15,7 @@
   </portgroup>
 
   <!-- Access Portgroups -->
-  <portgroup name='mgmt' default='yes'>
+  <portgroup name='mgmt'>
     <vlan><tag id='10'/></vlan>
   </portgroup>
   <portgroup name='corp'>
@@ -29,5 +29,7 @@
   </portgroup>
 
   <!-- Promiscuous SPAN Destination for Security Onion -->
-  <portgroup name='span'/>
+  <portgroup name='span'><vlan><tag id='4094'/></vlan></portgroup>
+  <!-- Unassigned interfaces land on a parking VLAN, never MGMT. -->
+  <portgroup name='parking' default='yes'><vlan><tag id='4093'/></vlan></portgroup>
 </network>
