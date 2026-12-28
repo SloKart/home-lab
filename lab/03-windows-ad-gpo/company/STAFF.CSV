@@ -1,0 +1,31 @@
+Dept,Sam,Name,Title
+Executive,sk.arivera,Alex Rivera,CEO
+Executive,sk.ncole,Nora Cole,COO
+Executive,sk.bnguyen,Ben Nguyen,CFO
+HR,sk.hr,Avery Park,HR Specialist
+HR,sk.tsingh,Tara Singh,Recruiter
+HR,sk.egrant,Elijah Grant,HR Manager
+HR,sk.sross,Sasha Ross,Benefits Coordinator
+Finance,sk.finance,Morgan Bell,Accountant
+Finance,sk.jwong,Jesse Wong,Controller
+Finance,sk.plee,Parker Lee,Payroll Specialist
+Finance,sk.kmartin,Kim Martin,Accounts Payable Clerk
+Finance,sk.mruiz,Max Ruiz,Financial Analyst
+IT,sk.hfox,Harper Fox,IT Manager
+IT,sk.azhou,Ada Zhou,Systems Administrator
+IT,sk.jkhan,Jay Khan,Service Desk Analyst
+IT,sk.ltran,Lin Tran,Network Technician
+Engineering,sk.rdiaz,Rosa Diaz,Engineering Manager
+Engineering,sk.aali,Amir Ali,Software Engineer
+Engineering,sk.knash,Kit Nash,QA Engineer
+Engineering,sk.jgray,Jordan Gray,Product Designer
+Engineering,sk.mreed,Mina Reed,Data Engineer
+Engineering,sk.fperez,Felix Perez,Software Engineer
+Engineering,sk.twood,Taylor Wood,Technical Writer
+Engineering,sk.owest,Olivia West,Release Engineer
+Operations,sk.cyang,Casey Yang,Operations Manager
+Operations,sk.rcohen,Reese Cohen,Buyer
+Operations,sk.dstone,Drew Stone,Dispatcher
+Operations,sk.jortiz,Jamie Ortiz,Field Technician
+Operations,sk.pdean,Priya Dean,Inventory Analyst
+Operations,sk.vjones,Val Jones,Logistics Coordinator
