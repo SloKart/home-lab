@@ -38,13 +38,19 @@ flow LR
 The resource group is the only employee-facing ACL principal. Built-in local
 administrators and SYSTEM retain full control for lab administration. The
 company package does not assign direct user permissions and does not make IT
-membership equivalent to administrator membership.
+membership equivalent to administrator membership. `SK-G-All-Employees` feeds
+common read/change resources, while `SK-G-Management` contains the three
+Executive accounts and four department managers for the management-only
+share.
 
 | Resource | SMB principal | NTFS principal | Access | Scope |
 | --- | --- | --- | --- | --- |
 | `\\DC01\SK-HR` | `SK-L-HR` | `SK-L-HR` | Change / Modify | HR |
 | `\\DC01\SK-Finance` | `SK-L-Finance` | `SK-L-Finance` | Change / Modify | Finance |
 | `\\DC01\SK-<dept>` | matching `SK-L-<dept>` | matching `SK-L-<dept>` | Change / Modify | one department |
+| `\\DC01\SK-Company` | `SK-L-Company` | `SK-L-Company` | Change / Modify | all employees |
+| `\\DC01\SK-Reference` | `SK-L-Company-Read` | `SK-L-Company-Read` | Read / ReadAndExecute | all employees |
+| `\\DC01\SK-Management` | `SK-L-Management` | `SK-L-Management` | Change / Modify | Executive and department managers |
 
 ## Lifecycle controls
 

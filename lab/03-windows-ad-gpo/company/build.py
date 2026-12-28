@@ -7,6 +7,7 @@ from pathlib import Path
 import pycdlib
 
 ROOT = Path(__file__).parent
+MEDIA_VERSION = '8'
 
 
 def main():
@@ -27,11 +28,14 @@ def main():
         data[name] = content
         # ISO9660 level 3 accepts only A-Z, 0-9 and underscore in this path;
         # Windows uses the Joliet path, which retains the reviewed filename.
-        iso_name = name.replace('.', '_').replace('-', '_')
+        iso_name = name.replace('.', '_').replace('-', '_').upper()
         iso.add_fp(BytesIO(content), len(content), iso_path='/' + iso_name + ';1', joliet_path='/' + name)
 
-    for filename in ('COMPANY.PS1', 'IDENTITY-LIFECYCLE.PS1', 'PREFLIGHT.PS1', 'STAFF.CSV'):
+    for filename in ('COMPANY.PS1', 'IDENTITY-LIFECYCLE.PS1', 'PREFLIGHT.PS1',
+                     'AD-VALIDATION.PS1', 'WS-VALIDATION.PS1', 'STAFF.CSV'):
         add(filename, (ROOT / filename).read_text(encoding='utf-8'))
+    for document in sorted((ROOT / 'DEMO-DOCUMENTS').glob('*.txt')):
+        add('DEMO-' + document.name, document.read_text(encoding='utf-8'))
     add('PREFLIGHT.CMD', r'''@echo off
 cd /d "%~dp0"
 if /I not "%COMPUTERNAME%"=="DC01" (
@@ -41,6 +45,20 @@ if /I not "%COMPUTERNAME%"=="DC01" (
 )
 powershell.exe -NoProfile -File "%~dp0PREFLIGHT.PS1"
 if errorlevel 1 echo STOP. No changes were made; review the blocked check.
+pause''')
+    add('AD-VALIDATION.CMD', r'''@echo off
+cd /d "%~dp0"
+if /I not "%COMPUTERNAME%"=="DC01" echo Use this launcher on DC01 only.&pause&exit /b 1
+fltmc >nul 2>&1
+if errorlevel 1 echo Run this launcher as administrator.&pause&exit /b 1
+powershell.exe -NoProfile -File "%~dp0AD-VALIDATION.PS1"
+if errorlevel 1 echo STOP. Review the blocked validation check.
+pause''')
+    add('WS-VALIDATION.CMD', r'''@echo off
+cd /d "%~dp0"
+if /I not "%COMPUTERNAME%"=="WS01" echo Use this launcher on WS01 only.&pause&exit /b 1
+powershell.exe -NoProfile -File "%~dp0WS-VALIDATION.PS1"
+if errorlevel 1 echo STOP. Review the blocked validation check.
 pause''')
     for mode in ('Preview', 'Apply', 'Verify', 'Transfer', 'Return', 'Disable', 'Remove'):
         add(mode.upper() + '.CMD', r'''@echo off
@@ -102,13 +120,13 @@ powershell.exe -NoProfile -Command "foreach ($dept in 'HR','Finance') { try { Ge
 net use S:
 gpresult /r /scope user
 pause''')
-    add('README.TXT', r'''SLOKART TECHNOLOGIES | Active Directory access lab
-Version 3 | Fictional data | Single disposable lab DC only
+    add('README.TXT', fr'''SLOKART TECHNOLOGIES | Active Directory access lab
+Version {MEDIA_VERSION} | Fictional data | Single disposable lab DC only
 
 1. BEFORE
 Use an elevated lab administrator session on DC01. Read COMPANY.PS1,
 IDENTITY-LIFECYCLE.PS1 and STAFF.CSV. Back up the lab first. This exercise
-hosts six test shares on the DC to keep the two-VM demo small. Use a separate
+hosts nine test shares on the DC to keep the two-VM demo small. Use a separate
 file server in production. No firewall, schema, DHCP, or default policy
 changes. No password files.
 
@@ -116,6 +134,8 @@ changes. No password files.
 Run PREFLIGHT.CMD first. It is read-only and confirms the expected computer,
 domain, single controller, SYSVOL, NETLOGON and DC health checks. It must pass
 before any other launcher is used.
+After the build, run AD-VALIDATION.CMD to record read-only AD/DNS/DHCP/GPO
+evidence. It does not repair or change the directory.
 Right-click PREVIEW.CMD > Run as administrator. Check the domain and
 preflight results. If SYSVOL, NETLOGON, advertising or name checks fail,
 stop and investigate. If PowerShell policy blocks scripts, do not weaken it.
@@ -132,6 +152,9 @@ MENU.CMD offers the same operations from one menu.
 Mount this same CD. Sign out fully, then sign in as SLOKART\sk.hr.
 Double-click ACCESS.CMD normally, without elevation. Repeat as
 SLOKART\sk.finance. Look for these results and the policy in gpresult.
+Run WS-VALIDATION.CMD after sign-in to check DNS, DC Locator, secure channel,
+Kerberos, SYSVOL/NETLOGON, ports, time and the resulting policy report. It is
+read-only.
 
 Account                      HR       Finance     S: target
 sk.hr                        read     denied      SK-HR
@@ -157,15 +180,17 @@ use Active Directory Users and Computers after reviewing its memberships.
 5. CONTROLLED REMOVAL
 REMOVE.CMD is separate from normal operations. It checks the SK-Demo
 ownership marker, exact share paths and the generated NETLOGON marker, then
-requires REMOVE-SK-DEMO. It removes only the six owned shares, folders, GPO
+requires REMOVE-SK-DEMO. It removes only the nine owned shares, folders, GPO
 and SK-Demo OU. Use it only after a backup and after confirming the scope.
 
 6. SCOPE
-SK-Demo OU with six department OUs, 30 accounts, six global role groups,
-six domain-local access groups, six SK- shares under C:\SK-Demo,
+SK-Demo OU with six department OUs, 30 accounts, eight global role groups,
+nine domain-local access groups, nine SK- shares under C:\SK-Demo,
 SK-Drive.cmd in NETLOGON, and one user GPO linked only to SK-Demo.
-A user joins a global group, which joins a domain-local group with SMB
-Change and NTFS Modify on its own folder. Administrative access is retained.
+A user joins a department global group, which joins a domain-local group with
+SMB Change and NTFS Modify on its own folder. All employees also receive the
+common and read-only reference groups; Executive and department managers
+receive the management-only group. Administrative access is retained.
 Record observed results separately. Never publish credentials or raw logs.
 ''')
     iso.write(str(output))

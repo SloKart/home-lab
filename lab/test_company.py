@@ -14,6 +14,8 @@ class CompanyPlanTests(unittest.TestCase):
         cls.ps1 = (ROOT / 'COMPANY.PS1').read_text(encoding='utf-8')
         cls.lifecycle = (ROOT / 'IDENTITY-LIFECYCLE.PS1').read_text(encoding='utf-8')
         cls.preflight = (ROOT / 'PREFLIGHT.PS1').read_text(encoding='utf-8')
+        cls.ad_validation = (ROOT / 'AD-VALIDATION.PS1').read_text(encoding='utf-8')
+        cls.ws_validation = (ROOT / 'WS-VALIDATION.PS1').read_text(encoding='utf-8')
         cls.builder = (ROOT / 'build.py').read_text(encoding='utf-8')
 
     def test_roster_is_complete_and_unique(self):
@@ -67,6 +69,26 @@ class CompanyPlanTests(unittest.TestCase):
         self.assertIn('SYSVOL Policies path', self.preflight)
         self.assertIn("'PREFLIGHT.PS1'", self.builder)
         self.assertIn("'PREFLIGHT.CMD'", self.builder)
+        self.assertIn("'AD-VALIDATION.PS1'", self.builder)
+        self.assertIn("'WS-VALIDATION.PS1'", self.builder)
+        self.assertIn("'AD-VALIDATION.CMD'", self.builder)
+        self.assertIn("'WS-VALIDATION.CMD'", self.builder)
+
+    def test_windows_native_validation_is_read_only_and_scoped(self):
+        for script, host, mutation in ((self.ad_validation, 'DC01', 'New-'), (self.ws_validation, 'WS01', 'Add-')):
+            self.assertIn("No changes were made", script)
+            self.assertIn("COMPUTERNAME -ne '%s'" % host, script)
+            self.assertNotIn(mutation + 'AD', script)
+        self.assertIn('dcdiag.exe', self.ad_validation)
+        self.assertIn('Test-ComputerSecureChannel', self.ws_validation)
+
+    def test_demo_documents_are_synthetic_and_packaged(self):
+        documents = sorted((ROOT / 'DEMO-DOCUMENTS').glob('*.txt'))
+        self.assertGreaterEqual(len(documents), 4)
+        self.assertIn("'DEMO-' + document.name", self.builder)
+        for document in documents:
+            self.assertIn('FICTIONAL', document.read_text(encoding='utf-8').upper())
+            self.assertNotRegex(document.read_text(encoding='utf-8'), r'(?i)(ssn\s*:|password\s*=|medical record\s*:|real customer\s*:|api[_ -]?key\s*=)')
 
     def test_lifecycle_script_is_scoped_and_supports_whatif(self):
         self.assertIn('[CmdletBinding(SupportsShouldProcess=$true', self.lifecycle)

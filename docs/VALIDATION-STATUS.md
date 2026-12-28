@@ -15,13 +15,17 @@ The project uses four honest states:
 | --- | --- | --- |
 | DC01 AD DS and WS01 domain membership | VERIFIED LIVE | `lab/03-windows-ad-gpo/domain-join.md`; policy delivery remains open. |
 | Company roster, AGDLP package and lifecycle source | OFFLINE TESTED / READY FOR DEPLOYMENT | 30-record CSV tests, source guards and static PowerShell checks; no live rerun in this session. |
-| `SK-Company-v4.iso` | OFFLINE TESTED | Builder read back all 15 Joliet files, including the read-only preflight, and emitted a SHA-256 sidecar. Digest: `88e4aa85b20fd63947df29e2a1169ddf4f51ca75740ae09a73077f1b05dc2679`. |
+| `SK-Company-v8.iso` | OFFLINE TESTED | Builder read back all 23 Joliet files, including AD/workstation validation, shared-resource automation and synthetic documents, and emitted a SHA-256 sidecar. Digest: `67d4602465133b0441ed7b5954c09079aa581bda93f52e71b1e936e266cac682`. |
 | KVM/OVS definitions and safety checks | OFFLINE TESTED | Existing Python and shell tests pass; privileged sockets were not changed. |
+| Read-only KVM/media inventory | OFFLINE TESTED | `lab_inventory.py` collected host/media data and reported the libvirt permission failure without mutation. |
 | Workstation GPO scope and FS01 migration source | OFFLINE TESTED / READY FOR DEPLOYMENT | GPO root-link regression test and guarded FS01 Preview/Apply/Verify source; no Windows execution here. |
 | Resource profiles | OFFLINE TESTED | JSON plan validates 16 GiB host reserve and all profile references; Security Onion planning uses 32 GiB RAM / 300 GiB disk. |
 | LNX01 Linux administration source | OFFLINE TESTED / READY FOR DEPLOYMENT | Read-only health-check syntax and Ansible hardening markers pass; not run on a guest. |
 | Synthetic ticket and asset records | OFFLINE TESTED | Cross-reference validator passes 20 tickets and 20 assets. |
+| Asset management proposals | OFFLINE TESTED | `asset_tools.py` validates assignments, returns, warranty/replacement reports, reconciliation and offboarding proposals without editing the fixture. |
 | Synthetic event analysis and evidence manifest | OFFLINE TESTED | 12 event fixture records, high-signal timeline and temporary manifest test pass. |
+| Windows AD/workstation validation scripts | READY FOR DEPLOYMENT | `AD-VALIDATION.PS1` and `WS-VALIDATION.PS1` are read-only and require live Windows execution. |
+| WEF, OPNsense and DFIR runbooks | READY FOR DEPLOYMENT | Operator procedures and evidence template exist; no collector, firewall or evidence guest was changed. |
 | Firewall, DHCP/GPO delivery, FS01, SIEM, Ansible, DFIR guest | PLANNED / READY FOR DEPLOYMENT | Documentation and templates exist; live mutation is deliberately deferred. |
 
 ## Required live evidence

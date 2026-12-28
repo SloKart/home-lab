@@ -1,0 +1,5 @@
+SLOKART TECHNOLOGIES | FICTIONAL IT ACCEPTABLE USE POLICY
+
+Use only approved lab resources. Do not share passwords, bypass security
+controls, connect training systems to a physical network or copy real data
+into this exercise. Preserve evidence and escalate uncertain changes.

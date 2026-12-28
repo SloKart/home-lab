@@ -27,3 +27,7 @@ class ActiveDirectoryScopeTests(unittest.TestCase):
         self.assertIn('SK-COMPANY-OWNED', script)
         self.assertIn('AccessBased', script)
         self.assertIn('Refusing to reuse an existing root', script)
+        self.assertIn('SK-Company', script)
+        self.assertIn('SK-Reference', script)
+        self.assertIn('SK-Management', script)
+        self.assertIn("Root must be exactly D:\\Shares\\SK-Demo", script)

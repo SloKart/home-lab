@@ -12,7 +12,7 @@ cd /home/slokart/Development/home-lab
 python3 -m unittest discover -s checks -v
 python3 -m unittest discover -s lab -v
 python3 lab/virtlab.py --media /home/slokart/Downloads
-sha256sum /home/slokart/Downloads/SK-Company-v3.iso
+sha256sum /home/slokart/Development/home-lab/artifacts/SK-Company-v8.iso
 ```
 
 In Virtual Machine Manager:
@@ -36,10 +36,11 @@ choosing **Run as administrator**:
    the secure prompts. Never put either password in a file or command line.
 4. `VERIFY.CMD` — stop if it reports a failure; do not repeat an interrupted
    apply over a partial deployment.
+5. `AD-VALIDATION.CMD` — capture read-only AD/DNS/DHCP/GPO results.
 
 Attach the same ISO to WS01, sign in as `SLOKART\sk.hr` or
 `SLOKART\sk.finance`, and run `ACCESS.CMD` normally without elevation. Save
-only sanitized observations. Test the transfer by fully signing out of WS01,
+then run `WS-VALIDATION.CMD` and save only sanitized observations. Test the transfer by fully signing out of WS01,
 running `TRANSFER.CMD` on DC01 and signing in again. `RETURN.CMD` reverses the
 demo transfer. `DISABLE.CMD` is optional and does not terminate an existing
 session.

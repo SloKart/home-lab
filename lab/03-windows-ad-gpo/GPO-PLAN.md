@@ -37,5 +37,10 @@ wevtutil qe Microsoft-Windows-PowerShell/Operational /q:'*[System[(EventID=4104)
 auditpol /get /subcategory:'Process Creation'
 ```
 
+The company media also includes read-only `AD-VALIDATION.CMD` and
+`WS-VALIDATION.CMD` launchers. Run them after `VERIFY.CMD` and after a fresh
+workstation sign-in; they record evidence but do not repair policy, secure
+channel or DNS state.
+
 Offline tests establish scope and source safety only. They do not prove that
 Windows applied the GPO or that the policy values are effective.

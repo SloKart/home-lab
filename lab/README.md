@@ -14,6 +14,7 @@ From the repository root run the following as your normal user. Python 3.11+ suf
 
 ```bash
 python3 lab/virtlab.py --media "$HOME/Downloads"
+python3 lab/01-virtualization-kvm/lab_inventory.py --media "$HOME/Downloads"
 python3 -m unittest discover -s lab -v
 python3 -m unittest discover -s checks -v
 virt-host-validate qemu
