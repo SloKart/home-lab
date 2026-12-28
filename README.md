@@ -1,14 +1,71 @@
 # Home lab | Jason Lang
 
-Linux troubleshooting, network diagnostics and small tools for figuring out what broke. I keep the observations, the conclusions and the next checks separate so someone else can pick up where I left off.
+Linux troubleshooting, segmented KVM virtualization, network diagnostics, and security engineering tools. I keep observations, conclusions, infrastructure-as-code, and next verification checks separate so another engineer can pick up where I left off.
 
-| Start here | Question | Evidence |
+| Start here | Focus | Evidence & Artifacts |
 | --- | --- | --- |
+| [Enterprise KVM Home Lab](#enterprise-kvm-home-lab) | Multi-VLAN SOC lab on Fedora KVM/QEMU + Open vSwitch | [Topology](#network-architecture--segmentation), [KVM/OVS](lab/01-virtualization-kvm/ovs-lab.xml), [OPNsense/WG](lab/02-network-firewall-vpn/README.md), [AD/GPO](lab/03-windows-ad-gpo/provision-ad-and-gpos.ps1), [Ansible](lab/04-linux-server-ansible/harden-dmz.yml), [SIEM/IR](lab/05-siem-and-ir/README.md) |
 | [USB device identification](#which-board-did-linux-detect) | Did Linux detect the board I meant to connect? | Two device IDs and a successful chip identification |
 | [Wi-Fi firmware](#why-start-below-networkmanager) | Why investigate the driver before changing network settings? | A kernel firmware error with an unresolved outcome |
 | [Service check exercise](#when-did-service-recover) | Which failures cleared, and which one stayed open? | [Python tool](checks/triage.py), [synthetic data](checks/checks.csv) and [six tests](checks/test_triage.py) |
 
-The first two cases are reconstructed from my own troubleshooting notes. The exercise uses invented hosts and timestamps. No live topology, device serial numbers or production logs are included.
+**Transparency note:** The first two troubleshooting cases are reconstructed from my own notes. The Python service check uses invented hosts and timestamps. The Enterprise KVM Home Lab section contains deployable infrastructure-as-code, playbooks, and incident runbooks; live screenshots, PCAP pivots, and execution logs will be added as each VM phase is brought online and verified. No production logs, private keys, or device serial numbers are included.
+
+---
+
+## Enterprise KVM Home Lab
+
+An isolated, multi-VLAN enterprise environment built for **Fedora KVM/QEMU (`libvirt` + Open vSwitch)** covering network segmentation, Windows Server 2025 Active Directory, hardened Linux administration, Ansible automation, Security Onion 2.4 SIEM monitoring, and live memory forensics.
+
+### Network Architecture & Segmentation
+
+All VMs attach to an isolated Open vSwitch bridge (`ovs-lab`) with 802.1Q VLAN tagging routed by OPNsense (`FW01`). A `libvirt` QEMU hook automatically creates an OVS SPAN mirror (`so01-span`) whenever Security Onion starts, feeding raw East-West and North-South packets into Zeek, Suricata, and Stenographer PCAP.
+
+```mermaid
+flowchart TB
+    Host["Fedora Workstation (KVM/QEMU)<br/>WireGuard Admin: 10.10.250.2"]
+    WAN["libvirt default NAT<br/>192.168.122.0/24"]
+    FW["FW01: OPNsense Firewall<br/>WAN .122.2 | 802.1Q Trunk | WG :51820"]
+    OVS[["Open vSwitch: ovs-lab<br/>802.1Q VLANs + Auto SPAN Mirror"]]
+
+    MGMT["VLAN 10 - MGMT<br/>10.10.10.0/24<br/>SO01 (.10) | DFIR01 (.20)"]
+    CORP["VLAN 20 - CORP<br/>10.10.20.0/24<br/>DC01 Server 2025 (.10) | WS01 Win11"]
+    DMZ["VLAN 30 - DMZ<br/>10.10.30.0/24<br/>SRV01 Ubuntu 24.04 (.10)"]
+    ATK["VLAN 99 - ATTACK<br/>10.10.99.0/24<br/>KALI01"]
+    SPAN["SPAN Tap (so01-span)<br/>SO01 Sniffing NIC<br/>Zeek + Suricata + PCAP"]
+
+    Host -- "WireGuard UDP/51820" --> WAN --> FW
+    FW -- "802.1Q Trunk" --> OVS
+    OVS --> MGMT
+    OVS --> CORP
+    OVS --> DMZ
+    OVS --> ATK
+    OVS -. "Mirrored Traffic (All VLANs)" .-> SPAN
+```
+
+### Lab Inventory
+
+| Hostname | Platform | Zone / IP | Primary Role |
+| --- | --- | --- | --- |
+| **FW01** | OPNsense | Trunk / `.1` gateways | Inter-VLAN firewall, WireGuard admin VPN, syslog |
+| **DC01** | Windows Server 2025 | CORP / `10.10.20.10` | AD DS (`ad.slokart.lab`), DNS, DHCP, GPO, LAPS |
+| **WS01** | Windows 11 Pro | CORP / DHCP | Domain endpoint, Sysmon + Elastic Agent |
+| **SRV01** | Ubuntu Server 24.04 | DMZ / `10.10.30.10` | Hardened Nginx portal, `auditd`, Fail2ban |
+| **SO01** | Security Onion 2.4 | MGMT / `10.10.10.10` | SIEM, Elastic Fleet, Zeek, Suricata, PCAP |
+| **DFIR01** | CSI Linux / SIFT | MGMT / `10.10.10.20` | Volatility 3 live memory & artifact analysis |
+| **KALI01** | Kali Linux | ATTACK / DHCP | Scoped adversary emulation |
+
+### Lab Modules & Infrastructure-as-Code
+
+| Module | Demonstrates | Artifacts |
+| --- | --- | --- |
+| **01 — Virtualization & KVM** | Open vSwitch 802.1Q VLANs, automatic SPAN mirroring, snapshot lifecycle | [ovs-lab.xml](lab/01-virtualization-kvm/ovs-lab.xml), [qemu-span-hook.sh](lab/01-virtualization-kvm/qemu-span-hook.sh), [labctl.sh](lab/01-virtualization-kvm/labctl.sh) |
+| **02 — Firewall & VPN** | Zero-trust VLAN ruleset, WireGuard admin tunnel, VirtIO checksum troubleshooting | [Network & Firewall Guide](lab/02-network-firewall-vpn/README.md) |
+| **03 — Windows Server & AD** | AD DS promotion, DHCP, OU/RBAC design, Windows LAPS, Script Block & 4688 auditing | [provision-ad-and-gpos.ps1](lab/03-windows-ad-gpo/provision-ad-and-gpos.ps1) |
+| **04 — Linux Server & Ansible** | Idempotent DMZ hardening (key-only SSH, UFW, `auditd`, Fail2ban, rsyslog) | [harden-dmz.yml](lab/04-linux-server-ansible/harden-dmz.yml) |
+| **05 — SIEM & Incident Response** | Security Onion telemetry, Hunt queries, Purple-Team Exercise 01, `virsh dump` + Volatility 3 | [SIEM & IR Runbook](lab/05-siem-and-ir/README.md) |
+
+---
 
 ## Which board did Linux detect?
 
