@@ -13,11 +13,22 @@ linked only to `OU=SK-Demo,...`.
 | `SEC-Baseline-Workstations` / SMB server signing | Corp-Workstations | Harden member workstations that serve SMB | `Get-SmbServerConfiguration` |
 | `SEC-Baseline-Workstations` / Windows LAPS readiness | Corp-Workstations | Prepare managed local admin rotation | Confirm schema and policy metadata without exposing a password |
 | `SK Demo - user screen lock` | SK-Demo users | 15-minute user lock exercise | `gpresult /r /scope user` and resultant-set review |
-
+| SEC-Defender-Workstations / Microsoft Defender Antivirus | Corp-Workstations | Keep real-time protection, cloud protection and tamper protection policy-aligned | Review effective Defender policy and protection state; never disable protection |
+| SEC-Firewall-Workstations / Windows Defender Firewall | Corp-Workstations | Enforce domain-profile host firewall with narrow lab exceptions | Get-NetFirewallProfile, Windows Firewall log and a permitted/denied connection test |
+| SEC-Update-Workstations / Windows Update | Corp-Workstations | Control update maintenance windows without bypassing security updates | gpresult, Windows Update event log and an approved maintenance test |
+| SEC-Removable-Media-Workstations | Corp-Workstations | Prepare removable-storage restrictions after a pilot review | Test an approved device and denial event; do not lock out recovery media |
+| SEC-Event-Log-Workstations | Corp-Workstations | Set reviewed log sizes, retention and forwarding prerequisites | Get-WinEvent -ListLog *, WEF runtime status and disk-space review |
+| SEC-Standard-Users | Corp-Workstations plus approved security group | Keep ordinary users out of local Administrators and constrain only tested settings | Get-LocalGroupMember Administrators and gpresult |
+| SK Demo - Drive Maps / current NETLOGON script | SK-Demo users | Map only the signed-in user's department share | Fresh sign-in, net use and direct authorized/denied share tests |
 The scripts do not edit Default Domain Policy or Default Domain Controllers
 Policy, do not weaken Defender, and do not apply experimental workstation
 restrictions to DC01. Validate the actual Windows release and Microsoft
 policy documentation before adding new settings.
+
+The policy names above are an inventory and deployment boundary, not a claim
+that every setting is already configured. Use supported Group Policy editors
+and Windows security policy interfaces rather than inventing registry values.
+Do not use a removable-media or standard-user pilot on DC01.
 
 ## Deployment and rollback
 
@@ -44,3 +55,7 @@ channel or DNS state.
 
 Offline tests establish scope and source safety only. They do not prove that
 Windows applied the GPO or that the policy values are effective.
+
+References: [Microsoft Group Policy overview](https://learn.microsoft.com/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview),
+[Microsoft Defender Antivirus policy settings](https://learn.microsoft.com/defender-endpoint/configure-defender-endpoints),
+and [Windows Firewall with Advanced Security](https://learn.microsoft.com/windows/security/operating-system-security/network-security/windows-firewall/).

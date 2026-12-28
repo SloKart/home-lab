@@ -12,6 +12,16 @@ class ActiveDirectoryScopeTests(unittest.TestCase):
         self.assertIn('OU=Corp-Workstations,$BaseDN', script)
         self.assertNotIn('New-GPLink -Target $BaseDN', script)
 
+    def test_gpo_plan_covers_requested_workstation_controls(self):
+        plan = (ROOT / 'GPO-PLAN.md').read_text(encoding='utf-8')
+        for marker in ('SEC-Defender-Workstations', 'SEC-Firewall-Workstations',
+                       'SEC-Update-Workstations', 'SEC-Removable-Media-Workstations',
+                       'SEC-Event-Log-Workstations', 'SEC-Standard-Users',
+                       'SK Demo - Drive Maps'):
+            self.assertIn(marker, plan)
+        self.assertIn('Default Domain Policy', plan)
+        self.assertIn('do not weaken Defender', plan)
+
     def test_scoped_policy_does_not_touch_default_policies(self):
         script = (ROOT / 'provision-ad-and-gpos.ps1').read_text(encoding='utf-8')
         self.assertNotIn('Default Domain Policy', script)
