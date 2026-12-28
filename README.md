@@ -19,7 +19,7 @@ Linux troubleshooting, segmented KVM virtualization, network diagnostics, and se
 
 ## Enterprise KVM Home Lab
 
-An isolated, multi-VLAN enterprise environment built for **Fedora KVM/QEMU (`libvirt` + Open vSwitch)** covering network segmentation, Windows Server 2025 Active Directory, hardened Linux administration, Ansible automation, Security Onion 2.4 SIEM monitoring, and offline forensic review.
+An isolated, multi-VLAN enterprise environment built for **Fedora KVM/QEMU (`libvirt` + Open vSwitch)** covering network segmentation, Windows Server 2025 Active Directory, hardened Linux administration, Ansible automation, Security Onion 3.1 SIEM monitoring, and offline forensic review.
 
 ### Network Architecture & Segmentation
 
@@ -56,7 +56,7 @@ flowchart TB
 | **DC01** | Windows Server 2025 | CORP / `10.10.20.10` | AD DS (`ad.slokart.lab`), DNS, DHCP, GPO, LAPS |
 | **WS01** | Windows 11 Pro | CORP / DHCP | Domain endpoint, Sysmon + Elastic Agent |
 | **SRV01** | Ubuntu Server 24.04 | DMZ / `10.10.30.10` | Hardened Nginx portal, `auditd`, Fail2ban |
-| **SO01** | Security Onion 2.4 | MGMT / `10.10.10.10` | SIEM, Elastic Fleet, Zeek, Suricata, PCAP |
+| **SO01** | Security Onion 3.1 | MGMT / `10.10.10.10` | SIEM, Elastic Fleet, Zeek, Suricata, PCAP |
 | **DFIR01** | Forensic ISO to verify | Offline | Evidence integrity and timeline review |
 | **KALI01** | Kali Linux | ATTACK / DHCP | Isolated Linux workstation, link down |
 
