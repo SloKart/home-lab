@@ -1,24 +1,22 @@
 #!/usr/bin/env bash
-# Install to: /etc/libvirt/hooks/qemu (chmod 755 && restorecon -v /etc/libvirt/hooks/qemu)
-# Automatically mirrors all ovs-lab VLAN traffic to SO01's sniffing tap (so01-span).
+# Optional libvirt QEMU hook. Never call virsh inside a hook.
 set -euo pipefail
-
-VM_NAME="$1"
-ACTION="$2"
-BRIDGE="ovs-lab"
-SPAN_PORT="so01-span"
-
-if [[ "$VM_NAME" == "SO01" ]]; then
-  case "$ACTION" in
-    started)
-      ovs-vsctl --if-exists clear bridge "$BRIDGE" mirrors
-      ovs-vsctl \
-        -- --id=@p get port "$SPAN_PORT" \
-        -- --id=@m create mirror name=lab-span select-all=true output-port=@p \
-        -- set bridge "$BRIDGE" mirrors=@m
-      ;;
-    stopped|release)
-      ovs-vsctl --if-exists clear bridge "$BRIDGE" mirrors
-      ;;
-  esac
+[[ ${1:-} == SO01 ]] || exit 0
+case ${2:-} in started|stopped|release) ;; *) exit 0 ;; esac
+ovs() { ovs-vsctl --timeout=5 "$@"; }
+bridge=ovs-lab
+port=so01-span
+name=lab-span
+old=$(ovs --bare --no-heading --columns=_uuid find Mirror "name=$name" external_ids:owner=slokart-lab)
+[[ "$old" != *$'\n'* ]] || { echo "Duplicate lab mirrors" >&2; exit 1; }
+if [[ "$2" != started ]]; then
+    if [[ -n "$old" ]]; then ovs remove Bridge "$bridge" mirrors "$old"; fi
+    exit 0
 fi
+[[ $(ovs port-to-br "$port") == "$bridge" ]] || { echo "Wrong bridge" >&2; exit 1; }
+[[ $(ovs get Port "$port" tag) == 4094 ]] || { echo "Check SPAN parking tag" >&2; exit 1; }
+ops=()
+if [[ -n "$old" ]]; then ops+=(-- remove Bridge "$bridge" mirrors "$old"); fi
+ovs "${ops[@]}" -- --id=@p get Port "$port" \
+    -- --id=@m create Mirror "name=$name" external_ids:owner=slokart-lab \
+    select-all=true output-port=@p -- add Bridge "$bridge" mirrors @m

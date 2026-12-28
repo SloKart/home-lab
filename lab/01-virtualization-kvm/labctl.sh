@@ -1,44 +1,45 @@
 #!/usr/bin/env bash
-# Manage lifecycle, snapshots, and OVS mirror status for the Fedora KVM home lab.
+# Run explicitly with bash. No snapshots or automatic disk rollback.
 set -euo pipefail
-
-VMS=(FW01 DC01 WS01 SRV01 SO01 KALI01 DFIR01)
-CMD="${1:-status}"
-SNAP="${2:-baseline-clean}"
-
-case "$CMD" in
-  start)
-    for vm in "${VMS[@]}"; do
-      sudo virsh dominfo "$vm" &>/dev/null && sudo virsh start "$vm" || true
-      [[ "$vm" == "FW01" ]] && sleep 15
-    done
-    ;;
-  stop)
-    for vm in "${VMS[@]}"; do
-      sudo virsh dominfo "$vm" &>/dev/null && sudo virsh shutdown "$vm" || true
-    done
-    ;;
-  snapshot)
-    for vm in "${VMS[@]}"; do
-      if sudo virsh dominfo "$vm" &>/dev/null; then
-        sudo virsh snapshot-create-as "$vm" "$SNAP" "Clean lab state: $SNAP" --atomic
-      fi
-    done
-    ;;
-  revert)
-    for vm in "${VMS[@]}"; do
-      if sudo virsh dominfo "$vm" &>/dev/null; then
-        sudo virsh snapshot-revert "$vm" "$SNAP"
-      fi
-    done
-    ;;
-  status)
-    sudo virsh list --all
-    echo "--- OVS Bridge & SPAN Mirror ---"
-    sudo ovs-vsctl list mirror
-    ;;
-  *)
-    echo "Usage: $0 {start|stop|status|snapshot [name]|revert [name]}"
-    exit 1
-    ;;
+export LC_ALL=C
+v() { virsh -c qemu:///system "$@"; }
+case "${2:-core}" in
+    core) guests=(FW01 DC01 WS01) ;;
+    web) guests=(FW01 DC01 WS01 SRV01) ;;
+    soc) guests=(FW01 DC01 SO01 WS01 SRV01) ;;
+    offline) guests=(DFIR01) ;;
+    *) echo "Choose core, web, soc or offline" >&2; exit 2 ;;
+esac
+case "${1:-status}" in
+    status)
+        for guest in "${guests[@]}"; do
+            echo "$guest: $(v domstate "$guest" || echo unavailable)"
+        done ;;
+    start)
+        for guest in "${guests[@]}"; do
+            state=$(v domstate "$guest")
+            case "$state" in
+                running) continue ;;
+                'shut off') v start "$guest" ;;
+                *) echo "$guest: unexpected state: $state" >&2; exit 1 ;;
+            esac
+            if [[ "$guest" == FW01 || "$guest" == DC01 ]]; then
+                read -r -p "Confirm $guest services are healthy in virt-manager [yes/no] " ok
+                [[ "$ok" == yes ]] || exit 1
+            fi
+        done ;;
+    stop)
+        for ((i=${#guests[@]}-1; i>=0; i--)); do
+            guest=${guests[i]}
+            state=$(v domstate "$guest")
+            [[ "$state" == 'shut off' ]] && continue
+            v shutdown "$guest"
+            for ((j=0; j<90; j++)); do
+                state=$(v domstate "$guest")
+                [[ "$state" == 'shut off' ]] && break
+                sleep 2
+            done
+            [[ "$state" == 'shut off' ]] || { echo "Timeout: $guest remains active" >&2; exit 1; }
+        done ;;
+    *) echo "Usage: bash labctl.sh {status|start|stop} [core|web|soc|offline]" >&2; exit 2 ;;
 esac

@@ -8,7 +8,7 @@
     siem_ip: "10.10.10.10"
     admin_net: "10.10.250.0/24"
     mgmt_net: "10.10.10.0/24"
-    allow_attack_ssh_test: false
+
 
   tasks:
     - name: Update apt cache and install security stack + Nginx
@@ -25,11 +25,12 @@
 
     - name: Harden SSH daemon (key-only, no root login)
       ansible.builtin.copy:
-        dest: /etc/ssh/sshd_config.d/99-lab-hardening.conf
+        dest: /etc/ssh/sshd_config.d/00-lab-hardening.conf
         mode: "0600"
         content: |
           PermitRootLogin no
           PasswordAuthentication no
+          KbdInteractiveAuthentication no
           PubkeyAuthentication yes
           MaxAuthTries 3
           AllowUsers labadmin
@@ -68,12 +69,6 @@
           *.* @{{ siem_ip }}:514
       notify: Restart rsyslog
 
-    - name: Enforce UFW default-deny incoming policy
-      community.general.ufw:
-        state: enabled
-        policy: deny
-        direction: incoming
-
     - name: Allow SSH from WireGuard and MGMT networks
       community.general.ufw:
         rule: allow
@@ -84,19 +79,17 @@
         - "{{ admin_net }}"
         - "{{ mgmt_net }}"
 
-    - name: Optionally open SSH to ATTACK VLAN during controlled brute-force test
-      community.general.ufw:
-        rule: allow
-        port: "22"
-        proto: tcp
-        src: "10.10.99.0/24"
-      when: allow_attack_ssh_test | bool
-
     - name: Allow HTTP on DMZ web portal
       community.general.ufw:
         rule: allow
         port: "80"
         proto: tcp
+
+    - name: Enable default deny after management rules exist
+      community.general.ufw:
+        state: enabled
+        policy: deny
+        direction: incoming
 
     - name: Deploy DMZ status page
       ansible.builtin.copy:
@@ -108,10 +101,16 @@
           <body><h1>SloKart Lab Status Portal</h1><p>Node: SRV01 (DMZ VLAN 30)</p></body></html>
 
   handlers:
-    - name: Restart ssh
-      ansible.builtin.service: { name: ssh, state: restarted }
+    - name: Validate SSH configuration
+      ansible.builtin.command: /usr/sbin/sshd -t
+      changed_when: false
+      listen: Restart ssh
+
+    - name: Apply SSH configuration
+      listen: Restart ssh
+      ansible.builtin.service: { name: ssh, state: reloaded }
     - name: Restart auditd
-      ansible.builtin.service: { name: auditd, state: restarted }
+      ansible.builtin.command: augenrules --load
     - name: Restart fail2ban
       ansible.builtin.service: { name: fail2ban, state: restarted }
     - name: Restart rsyslog
