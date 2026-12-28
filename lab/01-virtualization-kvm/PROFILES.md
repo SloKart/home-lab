@@ -19,6 +19,7 @@ domain pair is being planned.
 | `web` (legacy alias) | FW01, DC01, WS01, SRV01 | 22 GiB | existing DMZ web-service exercise | READY FOR DEPLOYMENT |
 | `business` | DC01 + WS01 + FS01 + WS02 | 30 GiB | member file server and second workstation | READY FOR DEPLOYMENT; guests are preview-capable |
 | `security` | FW01, DC01, WS01, SOC01 | 50 GiB | firewall, domain and monitoring exercise | READY FOR DEPLOYMENT; verify Security Onion capacity first |
+| `security` (resource-plan target) | FW01, DC01, WS01, FS01, WS02, LNX01, SOC01 | 70 GiB | full business plus monitoring stack | PLANNED as a combination; start only after each guest is independently validated |
 | `forensics` | DFIR01 | 8 GiB | offline evidence analysis | PLANNED |
 
 The canonical monitoring role is `SOC01` (Security Onion). The helper also
