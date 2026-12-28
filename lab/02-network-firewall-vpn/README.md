@@ -34,7 +34,7 @@ Apply the final deny on each interface after its explicit allows. Keep VLAN 99 d
 
 Add an explicit CORP rule for DC01 only to reach the firewall resolver at 10.10.20.1 on UDP and TCP 53 before the deny. Enable that resolver on CORP. Permit the lab gateways as time sources only if running a time service. The HTTP and HTTPS egress examples allow general browsing, not just updates. Keep them disabled outside supervised maintenance. Restrict MGMT to required destinations before using untrusted material. Do not route DFIR evidence to the Internet.
 
-For [Security Onion 2.4](https://docs.securityonion.net/en/2.4/firewall.html), restrict agent access on the manager host too. Agent management, artifact and data ports differ from analyst HTTPS. Do not expose them to the WAN. Avoid overlap with the host VPN and DHCP leases. Reserve FW01's WAN address outside the default network's dynamic pool. OPNsense uses a private WAN here, so review the private-network WAN block before testing the single host VPN rule.
+For [Security Onion 3.1](https://docs.securityonion.net/en/3/main/firewall/), restrict agent access on the manager host too. Agent management, artifact and data ports differ from analyst HTTPS. Do not expose them to the WAN. Avoid overlap with the host VPN and DHCP leases. Reserve FW01's WAN address outside the default network's dynamic pool. OPNsense uses a private WAN here, so review the private-network WAN block before testing the single host VPN rule.
 
 ## WireGuard Host Configuration (Fedora)
 
