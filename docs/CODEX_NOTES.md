@@ -9,7 +9,8 @@
 - [x] Scope workstation GPOs away from the domain root and prepare FS01 shares.
 - [x] Add resource profiles and a high-signal defensive event timeline.
 - [x] Prepare LNX01 read-only health checks and Ansible safety notes.
-- [x] Final regression: 58 tests passing (52 lab + 6 checks).
+- [x] Fix ISO descriptor scanning and add a later-sector regression test.
+- [x] Final regression: 61 tests passing (55 lab + 6 checks).
 - [ ] Obtain live Windows validation for the new company package.
 - [ ] Complete privileged host/hypervisor inventory when an authorized session is available.
 - [ ] Validate GPO delivery, FS01 migration, firewall policy, SIEM ingestion and backup recovery in the isolated lab.
