@@ -1,0 +1,118 @@
+---
+# Target: SRV01 (Ubuntu Server 24.04 LTS, VLAN 30 DMZ, 10.10.30.10)
+# Usage:  ansible-playbook -i "10.10.30.10," -u labadmin --private-key ~/.ssh/id_lab harden-dmz.yml --ask-become-pass
+- name: Harden DMZ Linux Server and Deploy Web Portal
+  hosts: all
+  become: true
+  vars:
+    siem_ip: "10.10.10.10"
+    admin_net: "10.10.250.0/24"
+    mgmt_net: "10.10.10.0/24"
+    allow_attack_ssh_test: false
+
+  tasks:
+    - name: Update apt cache and install security stack + Nginx
+      ansible.builtin.apt:
+        update_cache: true
+        name:
+          - ufw
+          - fail2ban
+          - auditd
+          - audispd-plugins
+          - rsyslog
+          - nginx
+        state: present
+
+    - name: Harden SSH daemon (key-only, no root login)
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/99-lab-hardening.conf
+        mode: "0600"
+        content: |
+          PermitRootLogin no
+          PasswordAuthentication no
+          PubkeyAuthentication yes
+          MaxAuthTries 3
+          AllowUsers labadmin
+          X11Forwarding no
+      notify: Restart ssh
+
+    - name: Configure auditd rules for identity, privilege escalation, and execve
+      ansible.builtin.copy:
+        dest: /etc/audit/rules.d/99-lab-security.rules
+        mode: "0640"
+        content: |
+          -w /etc/passwd -p wa -k identity
+          -w /etc/shadow -p wa -k identity
+          -w /etc/sudoers -p wa -k privilege_esc
+          -w /etc/ssh/sshd_config -p wa -k sshd_config
+          -a always,exit -F arch=b64 -S execve -k exec_log
+      notify: Restart auditd
+
+    - name: Configure Fail2ban SSH jail
+      ansible.builtin.copy:
+        dest: /etc/fail2ban/jail.d/sshd.local
+        mode: "0644"
+        content: |
+          [sshd]
+          enabled  = true
+          maxretry = 4
+          bantime  = 15m
+          findtime = 10m
+      notify: Restart fail2ban
+
+    - name: Forward syslog to Security Onion SIEM
+      ansible.builtin.copy:
+        dest: /etc/rsyslog.d/90-siem-forward.conf
+        mode: "0644"
+        content: |
+          *.* @{{ siem_ip }}:514
+      notify: Restart rsyslog
+
+    - name: Enforce UFW default-deny incoming policy
+      community.general.ufw:
+        state: enabled
+        policy: deny
+        direction: incoming
+
+    - name: Allow SSH from WireGuard and MGMT networks
+      community.general.ufw:
+        rule: allow
+        port: "22"
+        proto: tcp
+        src: "{{ item }}"
+      loop:
+        - "{{ admin_net }}"
+        - "{{ mgmt_net }}"
+
+    - name: Optionally open SSH to ATTACK VLAN during controlled brute-force test
+      community.general.ufw:
+        rule: allow
+        port: "22"
+        proto: tcp
+        src: "10.10.99.0/24"
+      when: allow_attack_ssh_test | bool
+
+    - name: Allow HTTP on DMZ web portal
+      community.general.ufw:
+        rule: allow
+        port: "80"
+        proto: tcp
+
+    - name: Deploy DMZ status page
+      ansible.builtin.copy:
+        dest: /var/www/html/index.html
+        mode: "0644"
+        content: |
+          <!doctype html>
+          <html><head><title>SloKart Lab - DMZ Portal</title></head>
+          <body><h1>SloKart Lab Status Portal</h1><p>Node: SRV01 (DMZ VLAN 30)</p></body></html>
+
+  handlers:
+    - name: Restart ssh
+      ansible.builtin.service: { name: ssh, state: restarted }
+    - name: Restart auditd
+      ansible.builtin.service: { name: auditd, state: restarted }
+    - name: Restart fail2ban
+      ansible.builtin.service: { name: fail2ban, state: restarted }
+    - name: Restart rsyslog
+      ansible.builtin.service: { name: rsyslog, state: restarted }
