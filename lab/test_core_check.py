@@ -32,6 +32,14 @@ class CoreChecks(unittest.TestCase):
             iso.write_bytes(bytes(32769) + b"CD001")
             c.check_media(iso)
 
+    def test_media_descriptor_scans_each_descriptor_sector(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            iso = Path(tmp) / "later-descriptor.iso"
+            data = bytearray(18 * 2048)
+            data[17 * 2048 + 1:17 * 2048 + 6] = b"CD001"
+            iso.write_bytes(data)
+            c.check_media(iso)
+
     def test_print_only(self):
         with patch.object(c, "check_media"), patch.object(c.lab, "check_host"), \
                 patch.object(c.lab, "run", return_value="<domain/>") as run:
