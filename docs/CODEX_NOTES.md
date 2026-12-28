@@ -16,6 +16,9 @@
       read-only hypervisor inventory and offline asset-management proposals.
 - [x] Final regression after the current extension: 75 tests passing (69 lab + 6 checks).
 - [x] Commit/push the current extension and refresh the draft PR.
+- [x] Define preview-capable FS01, WS02, LNX01 and canonical SOC01 guest profiles while retaining the SO01 compatibility alias.
+- [x] Expose the requested identity lifecycle names as PowerShell wrappers and reject manager cycles in new-hire CSVs.
+- [x] Add read-only FS01 storage/ACL reporting, explicit access tests and a scoped print-services plan.
 - [ ] Obtain live Windows validation for the new company package.
 - [ ] Complete privileged host/hypervisor inventory when an authorized session is available.
 - [ ] Validate GPO delivery, FS01 migration, firewall policy, SIEM ingestion and backup recovery in the isolated lab.

@@ -66,6 +66,17 @@ function Get-ReviewedRows([string]$Path) {
         }
         if ($row.ManagerSam -eq $row.Sam) { throw "Employee cannot manage themself: $($row.Sam)" }
     }
+    $managerBySam=@{}
+    foreach ($row in $rows) { $managerBySam[$row.Sam]=[string]$row.ManagerSam }
+    foreach ($row in $rows) {
+        $seen=@{}
+        $current=$row.Sam
+        while ($managerBySam.ContainsKey($current) -and $managerBySam[$current]) {
+            if ($seen.ContainsKey($current)) { throw "CSV contains a manager cycle involving $($row.Sam)." }
+            $seen[$current]=$true
+            $current=$managerBySam[$current]
+        }
+    }
     return $rows
 }
 function Get-AccessRecord([Microsoft.ActiveDirectory.Management.ADUser]$User) {

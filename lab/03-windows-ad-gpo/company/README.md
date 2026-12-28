@@ -4,7 +4,7 @@ Can a user move from HR to Finance, gain access to Finance files and lose access
 
 The package creates 30 fictional staff accounts in six department OUs under SK-Demo. `STAFF.CSV` includes employee IDs, managers, reserved lab email addresses, locations, extensions, workstation assignments and access roles. Only sk.hr and sk.finance start enabled. Six department global role groups nest inside six department domain-local groups that grant SMB Change and NTFS Modify on department folders. All employees also receive a common company share, read-only reference share and department managers receive a management-only share through separate AGDLP paths. A screen lock policy applies to the demo OU. Hosting shares on the DC is a shortcut for a disposable lab.
 
-`IDENTITY-LIFECYCLE.PS1` supports scoped `Get`, `New`, `Transfer`, `SetManager`, `Disable`, `Enable`, `Unlock`, `ResetPassword`, `AccessReview`, `Inactive`, `GroupMembership` and `ExportAccessReview` operations. It uses `SupportsShouldProcess`, accepts `-WhatIf`, rejects users outside the owned OU, and never stores passwords. Run it only on the lab DC after the company build has passed `VERIFY.CMD`.
+`IDENTITY-LIFECYCLE.PS1` supports scoped `Get`, `New`, `Transfer`, `SetManager`, `Disable`, `Enable`, `Unlock`, `ResetPassword`, `AccessReview`, `Inactive`, `GroupMembership` and `ExportAccessReview` operations. Dot-source `IDENTITY-CMDLETS.PS1` when you want conventional commands such as `New-LabEmployee` and `Get-LabEmployeeAccess`. Both entry points use `SupportsShouldProcess`, accept `-WhatIf`, reject users outside the owned OU, and never store passwords. Run them only on the lab DC after the company build has passed `VERIFY.CMD`.
 
 See [IDENTITY-WORKFLOWS.md](IDENTITY-WORKFLOWS.md) for complete hire,
 transfer, manager, password, unlock, access-review and offboarding examples.
@@ -16,10 +16,10 @@ From this directory run
 ```bash
 python3 -m venv /tmp/sk-company-venv
 /tmp/sk-company-venv/bin/python -m pip install pycdlib==1.23.0
-/tmp/sk-company-venv/bin/python build.py --output /home/slokart/Downloads/SK-Company-v9.iso
+/tmp/sk-company-venv/bin/python build.py --output /home/slokart/Downloads/SK-Company-v11.iso
 ```
 
-The builder reads the committed PowerShell, CSV, workflow and synthetic document sources, refuses to overwrite an existing image, verifies every file read back from the ISO, and writes a sidecar SHA-256 and source manifest next to the image. ISO timestamps may vary. Keep generated media and sidecars out of Git. The output above produces `/home/slokart/Downloads/SK-Company-v9.iso`, `/home/slokart/Downloads/SK-Company-v9.iso.sha256` and `/home/slokart/Downloads/SK-Company-v9.manifest.txt`.
+The builder reads the committed PowerShell, CSV, workflow, command-wrapper and synthetic document sources, refuses to overwrite an existing image, verifies every file read back from the ISO, and writes a sidecar SHA-256 and source manifest next to the image. ISO timestamps may vary. Keep generated media and sidecars out of Git. The output above produces `/home/slokart/Downloads/SK-Company-v11.iso`, `/home/slokart/Downloads/SK-Company-v11.iso.sha256` and `/home/slokart/Downloads/SK-Company-v11.manifest.txt`.
 
 ## Run in the isolated lab
 
@@ -53,3 +53,6 @@ Each employee is a member of one `SK-G-<Department>` global role group. That gro
 The current build is a two-VM demonstration. A production-shaped follow-up is to move the folders and shares to FS01 while retaining the global-to-domain-local group model, then validate effective access after a fresh logon and Kerberos ticket refresh. The generated `SK-Drive.cmd` maps only the signed-in user's department and does not overwrite `S:` repeatedly for other departments. The demonstration also copies harmless synthetic reference documents into each department folder.
 
 Record actual results separately. A missing file or network error does not prove access was denied. Keep passwords and raw logs private.
+
+The dedicated-server follow-up includes the read-only [FS01 audit](../FS01-AUDIT.PS1),
+[file-access test plan](../ACCESS-TEST-PLAN.md) and [print-services plan](../PRINT-SERVICES-PLAN.md).

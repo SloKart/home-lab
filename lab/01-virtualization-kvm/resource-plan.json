@@ -8,14 +8,14 @@
     "FS01": {"vcpus": 4, "memory_gib": 8, "disk_gib": 120, "status": "planned"},
     "WS02": {"vcpus": 4, "memory_gib": 8, "disk_gib": 100, "status": "planned"},
     "LNX01": {"vcpus": 2, "memory_gib": 4, "disk_gib": 48, "status": "planned"},
-    "SO01": {"vcpus": 6, "memory_gib": 32, "disk_gib": 300, "status": "ready"},
+    "SOC01": {"vcpus": 6, "memory_gib": 32, "disk_gib": 300, "status": "ready"},
     "DFIR01": {"vcpus": 4, "memory_gib": 8, "disk_gib": 96, "status": "planned"},
     "KALI01": {"vcpus": 2, "memory_gib": 4, "disk_gib": 50, "status": "optional"}
   },
   "profiles": {
     "core": ["DC01", "WS01"],
     "business": ["DC01", "WS01", "FS01", "WS02"],
-    "security": ["FW01", "DC01", "WS01", "FS01", "WS02", "LNX01", "SO01"],
+    "security": ["FW01", "DC01", "WS01", "FS01", "WS02", "LNX01", "SOC01"],
     "forensics": ["DFIR01"]
   }
 }

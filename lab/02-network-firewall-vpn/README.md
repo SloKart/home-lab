@@ -15,7 +15,7 @@ All lab virtual machines attach to an isolated Open vSwitch bridge (`ovs-lab`) o
 
 ## OPNsense Zero-Trust Ruleset
 
-Define an alias `RFC1918_PRIVATE` containing `10.0.0.0/8`, `172.16.0.0/12`, and `192.168.0.0/16`. Enable packet logging on every block rule and forward `filterlog` over UDP/514 to `SO01` (`10.10.10.10`).
+Define an alias `RFC1918_PRIVATE` containing `10.0.0.0/8`, `172.16.0.0/12`, and `192.168.0.0/16`. Enable packet logging on every block rule and forward `filterlog` over UDP/514 to `SOC01` (`10.10.10.10`).
 
 | Interface | Action | Source | Destination / Ports | Purpose |
 | --- | --- | --- | --- | --- |

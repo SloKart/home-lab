@@ -253,7 +253,7 @@ report "EXISTING_DOMAIN_COUNT=$(virsh -c qemu:///system list --all --name | sed 
 report "EXISTING_NETWORK_COUNT=$(virsh -c qemu:///system net-list --all --name | sed '/^$/d' | wc -l)"
 report "EXISTING_POOL_COUNT=$(virsh -c qemu:///system pool-list --all --name | sed '/^$/d' | wc -l)"
 
-planned_guests=(FW01 DC01 WS01 SRV01 SO01 DFIR01 KALI01)
+planned_guests=(FW01 DC01 WS01 FS01 WS02 LNX01 SRV01 SOC01 SO01 DFIR01 KALI01)
 existing_domains=$(virsh -c qemu:///system list --all --name)
 for guest in "${planned_guests[@]}"; do
     grep -Fxq "$guest" <<<"$existing_domains" && die "planned guest already exists: $guest"

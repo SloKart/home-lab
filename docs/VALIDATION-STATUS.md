@@ -15,10 +15,11 @@ The project uses four honest states:
 | --- | --- | --- |
 | DC01 AD DS and WS01 domain membership | VERIFIED LIVE | `lab/03-windows-ad-gpo/domain-join.md`; policy delivery remains open. |
 | Company roster, AGDLP package and lifecycle source | OFFLINE TESTED / READY FOR DEPLOYMENT | 30-record CSV tests, source guards and static PowerShell checks; no live rerun in this session. |
-| `SK-Company-v9.iso` | OFFLINE TESTED | Builder read back all 24 Joliet files, including AD/workstation validation, shared-resource automation, lifecycle workflows and synthetic documents, and emitted a SHA-256 sidecar. Digest: `1c06747f77769d192f8cba199c45a362e47859cfb80e8a4815ee84c12c33b753`. |
+| `SK-Company-v11.iso` | OFFLINE TESTED | Builder read back all 25 Joliet files, including AD/workstation validation, shared-resource automation, lifecycle workflows, command wrappers and synthetic documents, and emitted a SHA-256 sidecar. Digest: `1cd4e5b56e68b8cc59987e9ec89a3ae78da41b5f66de61fbe97037fce98cdb0f`. |
 | KVM/OVS definitions and safety checks | OFFLINE TESTED | Existing Python and shell tests pass; privileged sockets were not changed. |
 | Read-only KVM/media inventory | OFFLINE TESTED | `lab_inventory.py` collected host/media data and reported the libvirt permission failure without mutation. |
-| Workstation GPO scope and FS01 migration source | OFFLINE TESTED / READY FOR DEPLOYMENT | GPO root-link regression test and guarded FS01 Preview/Apply/Verify source; no Windows execution here. |
+| Workstation GPO scope and FS01 migration source | OFFLINE TESTED / READY FOR DEPLOYMENT | GPO root-link regression test, guarded FS01 Preview/Apply/Verify source, read-only FS01 audit and access/print procedures; no Windows execution here. |
+| File-access and print-services operations | READY FOR DEPLOYMENT | Authorized/unauthorized/disabled-session test matrix, FS01 storage and ACL report, and scoped print queue plan exist; no printer or live share migration was performed. |
 | Resource profiles | OFFLINE TESTED | JSON plan validates 16 GiB host reserve and all profile references; Security Onion planning uses 32 GiB RAM / 300 GiB disk. |
 | LNX01 Linux administration source | OFFLINE TESTED / READY FOR DEPLOYMENT | Read-only health-check syntax and Ansible hardening markers pass; not run on a guest. |
 | Synthetic ticket and asset records | OFFLINE TESTED | Cross-reference validator passes 20 tickets and 20 assets. |

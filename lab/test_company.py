@@ -16,6 +16,7 @@ class CompanyPlanTests(unittest.TestCase):
         cls.preflight = (ROOT / 'PREFLIGHT.PS1').read_text(encoding='utf-8')
         cls.ad_validation = (ROOT / 'AD-VALIDATION.PS1').read_text(encoding='utf-8')
         cls.ws_validation = (ROOT / 'WS-VALIDATION.PS1').read_text(encoding='utf-8')
+        cls.cmdlets = (ROOT / 'IDENTITY-CMDLETS.PS1').read_text(encoding='utf-8')
         cls.builder = (ROOT / 'build.py').read_text(encoding='utf-8')
 
     def test_roster_is_complete_and_unique(self):
@@ -98,12 +99,24 @@ class CompanyPlanTests(unittest.TestCase):
             self.assertIn(operation, self.lifecycle)
         self.assertNotRegex(self.lifecycle, r'(?i)(password|secret)\s*=\s*[\'\"]')
 
+    def test_lifecycle_wrappers_expose_requested_commands_without_passwords(self):
+        for command in ('Get-LabEmployee', 'New-LabEmployee', 'Set-LabEmployeeDepartment',
+                        'Set-LabEmployeeManager', 'Disable-LabEmployee', 'Enable-LabEmployee',
+                        'Unlock-LabEmployee', 'Reset-LabEmployeePassword',
+                        'Get-LabEmployeeAccess', 'Get-LabInactiveAccounts',
+                        'Get-LabGroupMembership', 'Export-LabAccessReview'):
+            self.assertIn('function ' + command, self.cmdlets)
+        self.assertIn('SupportsShouldProcess=$true', self.cmdlets)
+        self.assertIn("'IDENTITY-CMDLETS.PS1'", self.builder)
+        self.assertNotRegex(self.cmdlets, r"""(?i)(password|secret)\s*=\s*['"]""")
+
     def test_lifecycle_prevalidates_new_roster_before_creating_accounts(self):
         self.assertIn('Get-ReviewedRows $CsvPath', self.lifecycle)
         self.assertIn('CSV contains duplicate SAM accounts', self.lifecycle)
         self.assertIn('CSV contains duplicate employee IDs', self.lifecycle)
         self.assertLess(self.lifecycle.index('Get-ReviewedRows $CsvPath'), self.lifecycle.index('New-ADUser'))
         self.assertIn('Run this tool on the lab DC01 only', self.lifecycle)
+        self.assertIn('manager cycle', self.lifecycle)
 
 
 if __name__ == '__main__':

@@ -32,12 +32,15 @@ The inventory only looks at filenames in that directory. Verify publisher checks
 | FW01 | 2 | 4 | 32 | trunk, default NAT down |
 | DC01 | 2 | 6 | 80 | corp |
 | WS01 | 4 | 8 | 100 | corp |
+| FS01 | 4 | 8 | 120 | corp |
+| WS02 | 4 | 8 | 100 | corp |
+| LNX01 | 2 | 4 | 48 | mgmt |
 | SRV01 | 2 | 4 | 48 | dmz |
-| SO01 | 6 | 32 | 300 | mgmt, span |
+| SOC01 (legacy SO01) | 6 | 32 | 300 | mgmt, span |
 | DFIR01 | 4 | 8 | 96 | none |
 | KALI01 | 2 | 4 | 50 | attack down |
 
-**Core:** 18 GiB. **Core + web:** 22 GiB. **Monitoring:** 54 GiB across five guests. Keep DFIR01 and KALI01 off until needed. Full disk ceilings total 706 GiB before snapshots, ISOs, host files and evidence. Sparse files grow. Keep separate headroom for captures and stop recording before the host fills. The installer checks only the selected guest and reserves 30 GiB of disk and 8 GiB of available RAM. It cannot guarantee future capacity.
+**Core:** 14 GiB. **Business:** 30 GiB. **Security target:** 70 GiB across seven guests. Keep DFIR01 and KALI01 off until needed. Full disk ceilings total 974 GiB before snapshots, ISOs, host files and evidence. Sparse files grow. Keep separate headroom for captures and stop recording before the host fills. The installer checks only the selected guest and reserves 30 GiB of disk and 8 GiB of available RAM. It cannot guarantee future capacity.
 
 ## 2. Prepare the dedicated switch
 
@@ -96,10 +99,11 @@ bash lab/01-virtualization-kvm/labctl.sh stop core
 ```
 
 The controller accepts the read-only planning profiles `core`, `business`,
-`security` and `forensics` (the historical names `web`, `soc` and `offline`
-remain aliases). `core` starts FW01, DC01 and WS01; `business` adds SRV01;
-`security` adds SO01; `forensics` selects DFIR01 only. These commands still
-require an explicit operator invocation and confirmations for FW01/DC01.
+`security` and `forensics` (the historical names `gateway-core`, `web`, `soc`
+and `offline` remain aliases). `core` starts DC01 and WS01; `business` starts
+DC01, WS01, FS01 and WS02; `security` adds FW01 and SOC01; `forensics`
+selects DFIR01 only. These commands still require an explicit operator
+invocation and confirmations for FW01/DC01.
 See [the profile notes](01-virtualization-kvm/PROFILES.md) before changing
 which guests run together.
 

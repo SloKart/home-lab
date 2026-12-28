@@ -23,11 +23,17 @@ single reviewed PowerShell entry point:
 | `Get-LabGroupMembership` | `-Operation GroupMembership` |
 | `Export-LabAccessReview` | `-Operation ExportAccessReview -OutputPath` |
 
-Set a private path for the script when working from the mounted CD:
+Find the mounted CD by its `SKCOMPANY` volume label, then dot-source the
+wrapper. This avoids assuming that Windows assigned a particular drive letter:
 
 ```powershell
-$tool = 'D:\IDENTITY-LIFECYCLE.PS1'
+$media = ((Get-Volume -FileSystemLabel 'SKCOMPANY').DriveLetter + ':')
+$tool = Join-Path $media 'IDENTITY-LIFECYCLE.PS1'
+. (Join-Path $media 'IDENTITY-CMDLETS.PS1')
 ```
+
+The dot-sourced wrapper exposes the command names in the table below. The
+underlying lifecycle script remains the single reviewed implementation.
 
 ## 1. Hire a new employee
 
@@ -37,9 +43,9 @@ department OUs, manager scope and fictional email/extension formats before
 creating any account.
 
 ```powershell
-& $tool -Operation New -CsvPath 'C:\Temp\approved-new-hire.csv' -WhatIf
-& $tool -Operation New -CsvPath 'C:\Temp\approved-new-hire.csv'
-& $tool -Operation Get -SamAccountName 'sk.newhire'
+New-LabEmployee -CsvPath 'C:\Temp\approved-new-hire.csv' -WhatIf
+New-LabEmployee -CsvPath 'C:\Temp\approved-new-hire.csv'
+Get-LabEmployee -SamAccountName 'sk.newhire'
 ```
 
 New accounts are disabled. Use the approved enable workflow only after the
@@ -52,9 +58,9 @@ user to the target OU, updates the department and adds the new role group.
 Require a full sign-out/sign-in before testing access.
 
 ```powershell
-& $tool -Operation Transfer -SamAccountName 'sk.hr' -Department Finance -WhatIf
-& $tool -Operation Transfer -SamAccountName 'sk.hr' -Department Finance
-& $tool -Operation AccessReview -SamAccountName 'sk.hr'
+Set-LabEmployeeDepartment -SamAccountName 'sk.hr' -Department Finance -WhatIf
+Set-LabEmployeeDepartment -SamAccountName 'sk.hr' -Department Finance
+Get-LabEmployeeAccess -SamAccountName 'sk.hr'
 ```
 
 ## 3. Change a manager
@@ -62,8 +68,8 @@ Require a full sign-out/sign-in before testing access.
 Manager changes reject self-management and reporting cycles.
 
 ```powershell
-& $tool -Operation SetManager -SamAccountName 'sk.hr' -ManagerSam 'sk.jwong' -WhatIf
-& $tool -Operation SetManager -SamAccountName 'sk.hr' -ManagerSam 'sk.jwong'
+Set-LabEmployeeManager -SamAccountName 'sk.hr' -ManagerSam 'sk.jwong' -WhatIf
+Set-LabEmployeeManager -SamAccountName 'sk.hr' -ManagerSam 'sk.jwong'
 ```
 
 ## 4. Reset a forgotten password
@@ -72,7 +78,7 @@ Confirm identity through the approved help-desk process first. The secure
 prompt is intentionally not accepted through a command-line argument.
 
 ```powershell
-& $tool -Operation ResetPassword -SamAccountName 'sk.hr'
+Reset-LabEmployeePassword -SamAccountName 'sk.hr'
 ```
 
 ## 5. Unlock an account
@@ -80,17 +86,17 @@ prompt is intentionally not accepted through a command-line argument.
 Review recent failed-logon events before unlocking.
 
 ```powershell
-& $tool -Operation Unlock -SamAccountName 'sk.hr' -WhatIf
-& $tool -Operation Unlock -SamAccountName 'sk.hr'
+Unlock-LabEmployee -SamAccountName 'sk.hr' -WhatIf
+Unlock-LabEmployee -SamAccountName 'sk.hr'
 ```
 
 ## 6. Review access and inactive accounts
 
 ```powershell
-& $tool -Operation AccessReview -SamAccountName 'sk.hr'
-& $tool -Operation GroupMembership -SamAccountName 'sk.hr'
-& $tool -Operation Inactive
-& $tool -Operation ExportAccessReview -OutputPath 'C:\Temp\sk-access-review.csv'
+Get-LabEmployeeAccess -SamAccountName 'sk.hr'
+Get-LabGroupMembership -SamAccountName 'sk.hr'
+Get-LabInactiveAccounts
+Export-LabAccessReview -OutputPath 'C:\Temp\sk-access-review.csv'
 ```
 
 Keep the export private until usernames and other local details are
@@ -103,9 +109,9 @@ sessions and Kerberos tickets can persist; this workflow does not pretend to
 terminate them automatically.
 
 ```powershell
-& $tool -Operation Disable -SamAccountName 'sk.hr' -WhatIf
-& $tool -Operation Disable -SamAccountName 'sk.hr'
-& $tool -Operation AccessReview -SamAccountName 'sk.hr'
+Disable-LabEmployee -SamAccountName 'sk.hr' -WhatIf
+Disable-LabEmployee -SamAccountName 'sk.hr'
+Get-LabEmployeeAccess -SamAccountName 'sk.hr'
 ```
 
 Use the asset offboarding checklist in `lab/10-assets/asset_tools.py` and

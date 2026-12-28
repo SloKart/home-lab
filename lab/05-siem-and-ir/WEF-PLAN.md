@@ -10,7 +10,7 @@ claim that a collector or subscription is live.
 | `LNX01` or a dedicated Windows member server | Windows Event Collector | Receives only approved lab events |
 | `DC01` | Source | Security, PowerShell, DNS and directory events |
 | `WS01` / `WS02` | Source | Security, PowerShell and endpoint events |
-| `SO01` / future `SOC01` | Analysis | Receives a reviewed export or approved agent feed |
+| `SOC01` (legacy `SO01`) | Analysis | Receives a reviewed export or approved agent feed |
 
 Use a source-initiated subscription for the small lab. It avoids maintaining
 individual collector-side target lists while keeping the source group scoped.

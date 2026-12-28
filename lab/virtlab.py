@@ -13,7 +13,12 @@ GUESTS = {
     "FW01": (2, 4, 32, ("trunk", "wan")),
     "DC01": (2, 6, 80, ("corp",)),
     "WS01": (4, 8, 100, ("corp",)),
+    "FS01": (4, 8, 120, ("corp",)),
+    "WS02": (4, 8, 100, ("corp",)),
+    "LNX01": (2, 4, 48, ("mgmt",)),
     "SRV01": (2, 4, 48, ("dmz",)),
+    "SOC01": (6, 32, 300, ("mgmt", "span")),
+    # SO01 is retained as a compatibility alias for the existing lab guest.
     "SO01": (6, 32, 300, ("mgmt", "span")),
     "DFIR01": (4, 8, 96, ("mgmt",)),
     "KALI01": (2, 4, 50, ("attack",)),
@@ -24,12 +29,13 @@ POOL = Path("/var/lib/libvirt/images")
 ISO_HINT = re.compile(r"caine|tsurugi|sift|csi[-_ ]?linux|paladin|deft|forensic", re.I)
 
 
-def nic(group):
+def nic(group, guest_name=None):
     if group == "wan":
         return "network=default,model=virtio,xpath.set=./link/@state=down"
     value = f"network=ovs-lab,model=virtio,xpath1.set=./source/@portgroup={group}"
     if group == "span":
-        value += ",xpath2.set=./target/@dev=so01-span"
+        target = "so01-span" if guest_name == "SO01" else "soc01-span"
+        value += f",xpath2.set=./target/@dev={target}"
     if group == "attack":
         value += ",xpath2.set=./link/@state=down"
     return value
@@ -38,8 +44,8 @@ def nic(group):
 def interfaces(name):
     if name == "DFIR01":
         return ["none"]  # offline analysis by default
-    options = [nic(group) for group in GUESTS[name][3]]
-    if name in ("DC01", "WS01"):
+    options = [nic(group, name) for group in GUESTS[name][3]]
+    if name in ("DC01", "WS01", "FS01", "WS02"):
         options = [option.replace("virtio", "e1000e") for option in options]
     return options
 
@@ -103,7 +109,8 @@ def verify_guest(name, xml):
             raise ValueError("Missing or incorrect port group")
         if group in ("wan", "attack") and card.find("link[@state='down']") is None:
             raise ValueError("Quarantined interface must start down")
-        if group == "span" and card.find("target[@dev='so01-span']") is None:
+        span_target = "so01-span" if name == "SO01" else "soc01-span"
+        if group == "span" and card.find(f"target[@dev='{span_target}']") is None:
             raise ValueError("Missing sensor target")
     if name == "WS01" and (root.find("devices/tpm/backend[@version='2.0']") is None or
                            root.find("os[@firmware='efi']") is None):
@@ -128,7 +135,7 @@ def check_host(name, pool=POOL):
         verify_network(ET.fromstring(virsh("net-dumpxml", "ovs-lab")))
         run("ovs-vsctl", "--timeout=5", "br-exists", "ovs-lab")
         for port in run("ovs-vsctl", "--timeout=5", "list-ports", "ovs-lab").splitlines():
-            if not re.fullmatch(r"vnet[0-9]+|so01-span", port):
+            if not re.fullmatch(r"vnet[0-9]+|(?:so01|soc01)-span", port):
                 raise ValueError("Unexpected OVS port. Inspect bridge manually.")
     if name == "FW01" and "default" not in virsh("net-list", "--name").splitlines():
         raise ValueError("Missing active default NAT network")

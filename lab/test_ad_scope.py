@@ -31,3 +31,12 @@ class ActiveDirectoryScopeTests(unittest.TestCase):
         self.assertIn('SK-Reference', script)
         self.assertIn('SK-Management', script)
         self.assertIn("Root must be exactly D:\\Shares\\SK-Demo", script)
+
+    def test_fs01_audit_is_read_only_and_scoped(self):
+        script = (ROOT / 'FS01-AUDIT.PS1').read_text(encoding='utf-8')
+        self.assertIn("$env:COMPUTERNAME -ne 'FS01'", script)
+        self.assertIn('Get-SmbShareAccess', script)
+        self.assertIn('Get-Acl', script)
+        self.assertIn('FolderEnumerationMode', script)
+        self.assertNotIn('New-SmbShare', script)
+        self.assertNotIn('Set-Acl', script)

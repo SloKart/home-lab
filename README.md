@@ -42,12 +42,12 @@ flowchart TB
     FW["FW01: OPNsense Firewall<br/>WAN .122.2 | 802.1Q Trunk | WG :51820"]
     OVS[["Open vSwitch: ovs-lab<br/>802.1Q VLANs + Auto SPAN Mirror"]]
 
-    MGMT["VLAN 10 - MGMT<br/>10.10.10.0/24<br/>SO01 (.10)"]
+    MGMT["VLAN 10 - MGMT<br/>10.10.10.0/24<br/>SOC01 (.10)"]
     CORP["VLAN 20 - CORP<br/>10.10.20.0/24<br/>DC01 Server 2025 (.10) | WS01 Win11"]
     DMZ["VLAN 30 - DMZ<br/>10.10.30.0/24<br/>SRV01 Ubuntu 24.04 (.10)"]
     ATK["VLAN 99 - ATTACK<br/>10.10.99.0/24<br/>KALI01 link down"]
     DFIR["DFIR01 offline | Read-only evidence copy"]
-    SPAN["SPAN Tap (so01-span)<br/>SO01 Sniffing NIC<br/>Zeek + Suricata + PCAP"]
+    SPAN["SPAN Tap (soc01-span)<br/>SOC01 Sniffing NIC<br/>Zeek + Suricata + PCAP"]
 
     Host -- "WireGuard UDP/51820" --> WAN --> FW
     FW -- "802.1Q Trunk" --> OVS
@@ -65,8 +65,11 @@ flowchart TB
 | **FW01** | OPNsense | Trunk / `.1` gateways | Inter-VLAN firewall, WireGuard admin VPN, syslog |
 | **DC01** | Windows Server 2025 | CORP / `10.10.20.10` | AD DS (`ad.slokart.lab`), DNS, DHCP, GPO, LAPS |
 | **WS01** | Windows 11 Pro | CORP / DHCP | Domain endpoint, Sysmon + Elastic Agent |
+| **FS01** | Windows Server 2025 | CORP / static | Member file server and SMB/NTFS access target |
+| **WS02** | Windows 11 Pro | CORP / DHCP | Additional policy and access-test endpoint |
+| **LNX01** | Linux administration guest | MGMT / static | Administrative tooling and WEF planning target |
 | **SRV01** | Ubuntu Server 24.04 | DMZ / `10.10.30.10` | Hardened Nginx portal, `auditd`, Fail2ban |
-| **SO01** | Security Onion 3.1 | MGMT / `10.10.10.10` | SIEM, Elastic Fleet, Zeek, Suricata, PCAP |
+| **SOC01** (legacy `SO01`) | Security Onion 3.1 | MGMT / `10.10.10.10` | SIEM, Elastic Fleet, Zeek, Suricata, PCAP |
 | **DFIR01** | Forensic ISO to verify | Offline | Evidence integrity and timeline review |
 | **KALI01** | Kali Linux | ATTACK / DHCP | Isolated Linux workstation, link down |
 

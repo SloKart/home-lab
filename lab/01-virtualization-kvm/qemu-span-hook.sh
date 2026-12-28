@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Optional libvirt QEMU hook. Never call virsh inside a hook.
 set -euo pipefail
-[[ ${1:-} == SO01 ]] || exit 0
+case ${1:-} in
+    SO01) port=so01-span; name=lab-span-so01 ;;
+    SOC01) port=soc01-span; name=lab-span-soc01 ;;
+    *) exit 0 ;;
+esac
 case ${2:-} in started|stopped|release) ;; *) exit 0 ;; esac
 ovs() { ovs-vsctl --timeout=5 "$@"; }
 bridge=ovs-lab
-port=so01-span
-name=lab-span
 old=$(ovs --bare --no-heading --columns=_uuid find Mirror "name=$name" external_ids:owner=slokart-lab)
 [[ "$old" != *$'\n'* ]] || { echo "Duplicate lab mirrors" >&2; exit 1; }
 if [[ "$2" != started ]]; then

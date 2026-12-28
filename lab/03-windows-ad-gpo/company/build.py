@@ -7,7 +7,7 @@ from pathlib import Path
 import pycdlib
 
 ROOT = Path(__file__).parent
-MEDIA_VERSION = '9'
+MEDIA_VERSION = '11'
 
 
 def main():
@@ -31,7 +31,7 @@ def main():
         iso_name = name.replace('.', '_').replace('-', '_').upper()
         iso.add_fp(BytesIO(content), len(content), iso_path='/' + iso_name + ';1', joliet_path='/' + name)
 
-    for filename in ('COMPANY.PS1', 'IDENTITY-LIFECYCLE.PS1', 'PREFLIGHT.PS1',
+    for filename in ('COMPANY.PS1', 'IDENTITY-LIFECYCLE.PS1', 'IDENTITY-CMDLETS.PS1', 'PREFLIGHT.PS1',
                      'AD-VALIDATION.PS1', 'WS-VALIDATION.PS1', 'STAFF.CSV'):
         add(filename, (ROOT / filename).read_text(encoding='utf-8'))
     add('IDENTITY-WORKFLOWS.MD', (ROOT / 'IDENTITY-WORKFLOWS.md').read_text(encoding='utf-8'))
@@ -126,7 +126,7 @@ Version {MEDIA_VERSION} | Fictional data | Single disposable lab DC only
 
 1. BEFORE
 Use an elevated lab administrator session on DC01. Read COMPANY.PS1,
-IDENTITY-LIFECYCLE.PS1 and STAFF.CSV. Back up the lab first. This exercise
+IDENTITY-LIFECYCLE.PS1, IDENTITY-CMDLETS.PS1 and STAFF.CSV. Back up the lab first. This exercise
 hosts nine test shares on the DC to keep the two-VM demo small. Use a separate
 file server in production. No firewall, schema, DHCP, or default policy
 changes. No password files.
@@ -148,6 +148,9 @@ If a change fails, stop and inspect it. Setup is not transactional. Do not
 delete an existing OU or rerun the installer over a partial deployment.
 Use VERIFY.CMD as administrator to check directory state after the build.
 MENU.CMD offers the same operations from one menu.
+For named lifecycle commands, open PowerShell and dot-source
+IDENTITY-CMDLETS.PS1 from the mounted SKCOMPANY volume. Use the examples in
+IDENTITY-WORKFLOWS.MD; passwords are always entered at the secure prompt.
 
 3. ON WS01
 Mount this same CD. Sign out fully, then sign in as SLOKART\sk.hr.

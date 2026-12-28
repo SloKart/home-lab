@@ -21,7 +21,7 @@ class ResourcePlanTests(unittest.TestCase):
         plan = MODULE.load_plan()
         self.assertEqual(plan['guests']['FS01']['status'], 'planned')
         self.assertEqual(plan['guests']['WS02']['status'], 'planned')
-        self.assertEqual(plan['guests']['SO01']['status'], 'ready')
+        self.assertEqual(plan['guests']['SOC01']['status'], 'ready')
 
 
 if __name__ == '__main__':
