@@ -21,8 +21,13 @@ jobs:
         run: bash -n lab/01-virtualization-kvm/*.sh
       - name: Build and verify company media
         run: |
-          python -m pip install pycdlib==1.23.0
+          python -m pip install -r requirements-dev.txt
           python lab/03-windows-ad-gpo/company/build.py --output /tmp/SK-Company.iso
           (cd /tmp && sha256sum -c SK-Company.iso.sha256)
       - name: Run acceptance harness
         run: python lab/acceptance.py --artifact /tmp/SK-Company.iso --require-artifact --json /tmp/offline-acceptance.json
+      - name: Publish acceptance report
+        uses: actions/upload-artifact@v4
+        with:
+          name: offline-acceptance-report
+          path: /tmp/offline-acceptance.json
