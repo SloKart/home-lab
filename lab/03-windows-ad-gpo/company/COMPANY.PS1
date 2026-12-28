@@ -1,6 +1,6 @@
 # Windows PowerShell 5.1. For a disposable lab DC only.
 [CmdletBinding()]
-param([ValidateSet('Preview','Apply','Verify','Transfer','Return','Disable')][string]$Mode='Preview')
+param([ValidateSet('Preview','Apply','Verify','Transfer','Return','Disable','Remove')][string]$Mode='Preview')
 $ErrorActionPreference='Stop'
 $staff=@(Import-Csv (Join-Path $PSScriptRoot 'STAFF.CSV'))
 $departments=@('Executive','HR','Finance','IT','Engineering','Operations')
@@ -15,13 +15,19 @@ function Confirm-Action($word) {
 }
 function Assert-Plan {
     if ($staff.Count -ne 30 -or @($staff.Sam | Sort-Object -Unique).Count -ne 30) { throw 'Check roster.' }
+    if (@($staff.EmployeeId | Sort-Object -Unique).Count -ne 30 -or $staff.EmployeeId -contains '') { throw 'Check employee IDs.' }
     foreach ($u in $staff) {
-        if ($u.Sam -notmatch '^sk\.[a-z]{2,15}$' -or $u.Dept -notin $departments) { throw 'Unexpected roster entry.' }
+        if ($u.Sam -notmatch '^sk\.[a-z]{2,15}$' -or $u.Dept -notin $departments -or
+            $u.Email -notmatch '^[a-z0-9.]+@ad\.slokart\.lab$' -or
+            $u.Extension -notmatch '^2[1-6][0-9]{2}$' -or $u.AccessRole -eq '') { throw 'Unexpected roster entry.' }
     }
     foreach ($d in $departments) {
         if ($d -notin $staff.Dept) { throw "Empty department $d" }
     }
     if (($staff | Where-Object Sam -eq 'sk.hr').Dept -ne 'HR' -or ($staff | Where-Object Sam -eq 'sk.finance').Dept -ne 'Finance') { throw 'Missing pilots.' }
+    foreach ($u in $staff | Where-Object ManagerSam) {
+        if ($u.ManagerSam -notin $staff.Sam -or $u.ManagerSam -eq $u.Sam) { throw "Invalid manager for $($u.Sam)." }
+    }
 }
 function New-LabFolder($path,$sid) {
     $item=New-Item -ItemType Directory -Path $path -ErrorAction Stop
@@ -54,12 +60,44 @@ function Check-Company {
             if (($u.Department -eq $d) -ne ($g.DistinguishedName -in $u.MemberOf)) { throw "Check group for $($u.SamAccountName)" }
         }
     }
+    foreach ($u in $staff) {
+        $actual=Get-ADUser $u.Sam -Properties EmployeeID,Office,telephoneNumber,mail,Manager,Description
+        if ($actual.EmployeeID -ne $u.EmployeeId -or $actual.Office -ne $u.Location -or
+            $actual.telephoneNumber -ne $u.Extension -or $actual.mail -ne $u.Email -or
+            $actual.Description -ne $label) { throw "Check metadata for $($u.Sam)." }
+        if ($u.ManagerSam -and $actual.Manager -ne (Get-ADUser $u.ManagerSam).DistinguishedName) { throw "Check manager for $($u.Sam)." }
+    }
     $enabled=@($users | Where-Object Enabled)
     if (@($enabled | Where-Object SamAccountName -notin $pilots).Count -or 'sk.finance' -notin $enabled.SamAccountName) { throw 'Inspect enabled accounts.' }
     if ($policy -notin (Get-GPInheritance -Target $root).GpoLinks.DisplayName) { throw 'GPO link missing.' }
     if (!(Test-Path -LiteralPath $logon)) { throw 'Logon script missing.' }
     $enabled | Format-Table SamAccountName,Department,Enabled
     Write-Host 'Directory checks passed. Test real share access and policy from the workstation.'
+}
+function Remove-Company {
+    $rootObject=Get-ADOrganizationalUnit -Identity $root -Properties Description -ErrorAction Stop
+    if ($rootObject.Description -ne $label) { throw 'Refusing removal: demo OU ownership marker is missing.' }
+    foreach ($d in $departments) {
+        $share=Get-SmbShare -Name "SK-$d" -ErrorAction Stop
+        if ($share.Path -ne "$folder\$d") { throw "Refusing removal: SK-$d points outside the owned folder." }
+        foreach ($prefix in @('SK-G-','SK-L-')) {
+            $group=Get-ADGroup "$prefix$d" -ErrorAction Stop
+            if (!$group.DistinguishedName.EndsWith(",$root")) { throw "Refusing removal: $($group.Name) is outside the demo OU." }
+        }
+    }
+    if (!(Test-Path -LiteralPath $logon) -or !(Select-String -LiteralPath $logon -Pattern 'SK-COMPANY-OWNED' -Quiet)) {
+        throw 'Refusing removal: owned NETLOGON marker is missing.'
+    }
+    Write-Host 'This removes only the owned SK-Demo OU, six owned shares, folders and GPO.'
+    Confirm-Action 'REMOVE-SK-DEMO'
+    foreach ($d in $departments) { Remove-SmbShare -Name "SK-$d" -Force; Remove-Item -LiteralPath "$folder\$d" -Recurse -Force }
+    Remove-Item -LiteralPath $logon -Force
+    Remove-Item -LiteralPath $folder -Force -ErrorAction SilentlyContinue
+    $link=(Get-GPInheritance -Target $root).GpoLinks | Where-Object DisplayName -eq $policy
+    if ($link) { Remove-GPLink -Name $policy -Target $root -Confirm:$false }
+    if (Get-GPO -Name $policy -ErrorAction SilentlyContinue) { Remove-GPO -Name $policy -Confirm:$false }
+    Remove-ADOrganizationalUnit -Identity $root -Recursive -Confirm:$false
+    Write-Host 'Owned SK-Demo resources removed.'
 }
 Assert-Plan
 if ($env:COMPUTERNAME -ne 'DC01') { throw 'Run this on the lab DC01 only.' }
@@ -74,6 +112,7 @@ $policies=Join-Path (Get-SmbShare -Name SYSVOL).Path "$($domain.DNSRoot)\Policie
 if (!(Test-Path $policies)) { throw 'SYSVOL Policies unavailable.' }
 $dcResult=dcdiag.exe /test:Advertising /test:SysVolCheck /test:NetLogons /q 2>&1
 if ($LASTEXITCODE -ne 0 -or $dcResult) { $dcResult; throw 'Investigate the DC checks first.' }
+if ($Mode -eq 'Remove') { Remove-Company; return }
 if ($Mode -eq 'Verify') { Check-Company; return }
 if ($Mode -in @('Transfer','Return','Disable')) {
     Check-Company
@@ -129,7 +168,7 @@ foreach ($sam in $pilots) {
 New-ADOrganizationalUnit -Name $rootName -Path $base -Description $label -ProtectedFromAccidentalDeletion $true
 New-LabFolder $folder $null
 $admins=([System.Security.Principal.SecurityIdentifier]::new('S-1-5-32-544')).Translate([System.Security.Principal.NTAccount]).Value
-$map=@('@echo off','if exist S:\ exit /b 0')
+$map=@('@echo off','rem SK-COMPANY-OWNED','if exist S:\ exit /b 0')
 foreach ($d in $departments) {
     New-ADOrganizationalUnit -Name $d -Path $root -ProtectedFromAccidentalDeletion $true
     $g=New-ADGroup -Name "SK-G-$d" -SamAccountName "SK-G-$d" -GroupScope Global -GroupCategory Security -Path $root -PassThru
@@ -146,10 +185,11 @@ New-Item -Path $logon -ItemType File -Value (($map -join [Environment]::NewLine)
 foreach ($u in $staff) {
     $first,$last=$u.Name.Split(' ',2)
     $sam=$u.Sam
-    $params=@{Name=$u.Name;GivenName=$first;Surname=$last;DisplayName=$u.Name;SamAccountName=$sam;UserPrincipalName="$sam@$($domain.DNSRoot)";Department=$u.Dept;Title=$u.Title;Company='SloKart Technologies';Path="OU=$($u.Dept),$root";Description=$label;ScriptPath=$script;Enabled=$false}
+    $params=@{Name=$u.Name;GivenName=$first;Surname=$last;DisplayName=$u.Name;SamAccountName=$sam;UserPrincipalName="$sam@$($domain.DNSRoot)";EmployeeID=$u.EmployeeId;Department=$u.Dept;Title=$u.Title;Office=$u.Location;OfficePhone=$u.Extension;EmailAddress=$u.Email;Company='SloKart Technologies';Path="OU=$($u.Dept),$root";Description=$label;ScriptPath=$script;Enabled=$false}
     $person=New-ADUser @params -PassThru
     Add-ADGroupMember -Identity "SK-G-$($u.Dept)" -Members $person
 }
+foreach ($u in $staff | Where-Object ManagerSam) { Set-ADUser -Identity $u.Sam -Manager (Get-ADUser $u.ManagerSam).DistinguishedName }
 $null=New-GPO -Name $policy
 $key='HKCU\Software\Policies\Microsoft\Windows\Control Panel\Desktop'
 foreach ($pair in @('ScreenSaveActive=1','ScreenSaverIsSecure=1','ScreenSaveTimeOut=900','SCRNSAVE.EXE=scrnsave.scr')) {

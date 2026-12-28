@@ -1,16 +1,39 @@
-from pathlib import Path
+"""Build reproducible, read-only administration media for the fictional lab."""
+from argparse import ArgumentParser
+from hashlib import sha256
 from io import BytesIO
+from pathlib import Path
+
 import pycdlib
-iso=pycdlib.PyCdlib()
-iso.new(interchange_level=3,joliet=3,vol_ident='SKCOMPANY')
-data={}
-def add(name,txt):
-    content=txt.strip().replace('\n','\r\n').encode('ascii')+b'\r\n'
-    data[name]=content
-    iso.add_fp(BytesIO(content),len(content),iso_path='/'+name+';1',joliet_path='/'+name)
-for f in ('COMPANY.PS1','STAFF.CSV'): add(f,(Path(__file__).parent / f).read_text())
-for mode in ('Preview','Apply','Verify','Transfer','Return','Disable'):
-    add(mode.upper()+'.CMD',r'''@echo off
+
+ROOT = Path(__file__).parent
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, default=Path('SK-Company.iso'))
+    args = parser.parse_args()
+    output = args.output.resolve()
+    if output.exists():
+        raise SystemExit(f'{output} already exists; choose a new output path')
+    output.parent.mkdir(parents=True, exist_ok=True)
+
+    iso = pycdlib.PyCdlib()
+    iso.new(interchange_level=3, joliet=3, vol_ident='SKCOMPANY')
+    data = {}
+
+    def add(name, text):
+        content = text.strip().replace('\n', '\r\n').encode('ascii') + b'\r\n'
+        data[name] = content
+        # ISO9660 level 3 accepts only A-Z, 0-9 and underscore in this path;
+        # Windows uses the Joliet path, which retains the reviewed filename.
+        iso_name = name.replace('.', '_').replace('-', '_')
+        iso.add_fp(BytesIO(content), len(content), iso_path='/' + iso_name + ';1', joliet_path='/' + name)
+
+    for filename in ('COMPANY.PS1', 'IDENTITY-LIFECYCLE.PS1', 'STAFF.CSV'):
+        add(filename, (ROOT / filename).read_text(encoding='utf-8'))
+    for mode in ('Preview', 'Apply', 'Verify', 'Transfer', 'Return', 'Disable', 'Remove'):
+        add(mode.upper() + '.CMD', r'''@echo off
 cd /d "%~dp0"
 if /I not "%COMPUTERNAME%"=="DC01" (
  echo Use this launcher on DC01 only.
@@ -25,8 +48,32 @@ if errorlevel 1 (
 )
 powershell.exe -NoProfile -File "%~dp0COMPANY.PS1" -Mode MODEHERE
 if errorlevel 1 echo STOP. Review the first error. Do not repeat a partial build.
-pause'''.replace('MODEHERE',mode))
-add('ACCESS.CMD',r'''@echo off
+pause'''.replace('MODEHERE', mode))
+    add('MENU.CMD', r'''@echo off
+setlocal
+cd /d "%~dp0"
+if /I not "%COMPUTERNAME%"=="DC01" echo Use this launcher on DC01 only.&pause&exit /b 1
+fltmc >nul 2>&1
+if errorlevel 1 echo Run this launcher as administrator.&pause&exit /b 1
+:menu
+cls
+echo SloKart company lab - choose an operation
+echo 1 Preview  2 Apply  3 Verify  4 Transfer  5 Return  6 Disable  7 Remove  0 Exit
+set /p choice=Choice:
+if "%choice%"=="0" exit /b 0
+set mode=
+if "%choice%"=="1" set mode=Preview
+if "%choice%"=="2" set mode=Apply
+if "%choice%"=="3" set mode=Verify
+if "%choice%"=="4" set mode=Transfer
+if "%choice%"=="5" set mode=Return
+if "%choice%"=="6" set mode=Disable
+if "%choice%"=="7" set mode=Remove
+if not defined mode echo Invalid choice.&pause&goto menu
+powershell.exe -NoProfile -File "%~dp0COMPANY.PS1" -Mode %mode%
+pause
+goto menu''')
+    add('ACCESS.CMD', r'''@echo off
 setlocal
 if /I not "%COMPUTERNAME%"=="WS01" goto wrong
 if /I not "%USERDOMAIN%"=="SLOKART" goto wrong
@@ -43,14 +90,15 @@ powershell.exe -NoProfile -Command "foreach ($dept in 'HR','Finance') { try { Ge
 net use S:
 gpresult /r /scope user
 pause''')
-add('README.TXT',r'''SLOKART TECHNOLOGIES | Active Directory access lab
-Version 1 | Fictional data | Single disposable lab DC only
+    add('README.TXT', r'''SLOKART TECHNOLOGIES | Active Directory access lab
+Version 2 | Fictional data | Single disposable lab DC only
 
 1. BEFORE
-Use an elevated lab administrator session on DC01. Read COMPANY.PS1 and
-STAFF.CSV. Back up the lab first. This exercise hosts six test shares on
-the DC to keep the two-VM demo small. Use a separate file server in production.
-No firewall, schema, DHCP, or default policy changes. No password files.
+Use an elevated lab administrator session on DC01. Read COMPANY.PS1,
+IDENTITY-LIFECYCLE.PS1 and STAFF.CSV. Back up the lab first. This exercise
+hosts six test shares on the DC to keep the two-VM demo small. Use a separate
+file server in production. No firewall, schema, DHCP, or default policy
+changes. No password files.
 
 2. ON DC01
 Right-click PREVIEW.CMD > Run as administrator. Check the domain and
@@ -63,6 +111,7 @@ All other demo users are disabled. No demo account has administrative rights.
 If a change fails, stop and inspect it. Setup is not transactional. Do not
 delete an existing OU or rerun the installer over a partial deployment.
 Use VERIFY.CMD as administrator to check directory state after the build.
+MENU.CMD offers the same operations from one menu.
 
 3. ON WS01
 Mount this same CD. Sign out fully, then sign in as SLOKART\sk.hr.
@@ -89,20 +138,40 @@ DISABLE.CMD is optional. It disables sk.hr after DISABLE confirmation.
 It does not end existing sessions or delete files. To re-enable that account
 use Active Directory Users and Computers after reviewing its memberships.
 
-5. SCOPE
+5. CONTROLLED REMOVAL
+REMOVE.CMD is separate from normal operations. It checks the SK-Demo
+ownership marker, exact share paths and the generated NETLOGON marker, then
+requires REMOVE-SK-DEMO. It removes only the six owned shares, folders, GPO
+and SK-Demo OU. Use it only after a backup and after confirming the scope.
+
+6. SCOPE
 SK-Demo OU with six department OUs, 30 accounts, six global role groups,
 six domain-local access groups, six SK- shares under C:\SK-Demo,
 SK-Drive.cmd in NETLOGON, and one user GPO linked only to SK-Demo.
 A user joins a global group, which joins a domain-local group with SMB
 Change and NTFS Modify on its own folder. Administrative access is retained.
-No automatic cleanup. Restore a known-good lab backup for a full reset.
-Record the observed results separately. Never publish credentials or raw logs.
+Record observed results separately. Never publish credentials or raw logs.
 ''')
-path='SK-Company.iso'
-if Path(path).exists(): raise SystemExit('SK-Company.iso already exists')
-iso.write(path);iso.close()
-iso=pycdlib.PyCdlib();iso.open(path)
-for name,b in data.items():
-    buf=BytesIO();iso.get_file_from_iso_fp(buf,joliet_path='/'+name);assert buf.getvalue()==b
-print('Verified',list(data))
-iso.close()
+    iso.write(str(output))
+    iso.close()
+
+    reader = pycdlib.PyCdlib()
+    reader.open(str(output))
+    for name, content in data.items():
+        buffer = BytesIO()
+        reader.get_file_from_iso_fp(buffer, joliet_path='/' + name)
+        if buffer.getvalue() != content:
+            raise SystemExit(f'ISO content mismatch: {name}')
+    reader.close()
+
+    digest = sha256(output.read_bytes()).hexdigest()
+    output.with_suffix(output.suffix + '.sha256').write_text(f'{digest}  {output.name}\n', encoding='ascii')
+    manifest = output.with_suffix('.manifest.txt')
+    manifest.write_text('\n'.join(f'{name} {sha256(content).hexdigest()} {len(content)}' for name, content in data.items()) + '\n', encoding='ascii')
+    print('Verified', list(data))
+    print('ISO', output)
+    print('SHA256', digest)
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,27 @@
+import unittest
+import importlib.util
+from pathlib import Path
+
+MODULE_PATH = Path(__file__).parent / '05-siem-and-ir' / 'analyze_events.py'
+SPEC = importlib.util.spec_from_file_location('lab_event_analysis', MODULE_PATH)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+
+class EventAnalysisTests(unittest.TestCase):
+    def test_fixture_is_synthetic_and_has_high_signal_records(self):
+        rows = MODULE.read_events(MODULE.DEFAULT)
+        summary = MODULE.summarize(rows)
+        self.assertEqual(summary['events'], 12)
+        self.assertEqual(summary['failures'], 2)
+        self.assertGreaterEqual(summary['high_signal'], 3)
+
+    def test_event_fixture_has_supported_ids(self):
+        ids = {int(row['EventId']) for row in MODULE.read_events(MODULE.DEFAULT)}
+        self.assertIn(4624, ids)
+        self.assertIn(1102, ids)
+        self.assertIn(4663, ids)
+
+
+if __name__ == '__main__':
+    unittest.main()

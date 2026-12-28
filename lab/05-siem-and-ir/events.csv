@@ -1,0 +1,13 @@
+EventTimeUtc,Source,EventId,Subject,Target,Action,Result,Details
+2026-12-27T18:00:00Z,WS01,4624,SLOKART\sk.hr,WS01,Interactive logon,Success,Synthetic normal pilot logon
+2026-12-27T18:02:00Z,WS01,4625,SLOKART\sk.hr,WS01,Interactive logon,Failure,Synthetic incorrect password
+2026-12-27T18:03:00Z,DC01,4740,SLOKART\sk.hr,sk.hr,Account lockout,Success,Synthetic threshold reached
+2026-12-27T18:10:00Z,DC01,4724,SLOKART\Administrator,SLOKART\sk.hr,Password reset,Success,Synthetic approved help desk reset
+2026-12-27T18:15:00Z,DC01,4728,SLOKART\Administrator,SK-G-HR,Group membership added,Success,Synthetic approved onboarding
+2026-12-27T18:20:00Z,DC01,4729,SLOKART\Administrator,SK-G-HR,Group membership removed,Success,Synthetic department transfer
+2026-12-27T18:25:00Z,DC01,4725,SLOKART\Administrator,SLOKART\sk.hr,Account disabled,Success,Synthetic offboarding exercise
+2026-12-27T18:30:00Z,DC01,1102,SLOKART\Administrator,Security,Security log cleared,Success,Synthetic tabletop indicator
+2026-12-27T18:35:00Z,WS01,4688,SLOKART\sk.finance,powershell.exe,Process created,Success,Synthetic administrative command
+2026-12-27T18:36:00Z,WS01,4104,SLOKART\sk.finance,powershell.exe,PowerShell script block,Success,Synthetic script logging record
+2026-12-27T18:40:00Z,FS01,4663,SLOKART\sk.finance,SK-Finance\Budget.txt,File access,Success,Synthetic authorized read
+2026-12-27T18:41:00Z,FS01,4663,SLOKART\sk.hr,SK-Finance\Budget.txt,File access,Failure,Synthetic unauthorized access denial

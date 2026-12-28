@@ -1,31 +1,31 @@
-Dept,Sam,Name,Title
-Executive,sk.arivera,Alex Rivera,CEO
-Executive,sk.ncole,Nora Cole,COO
-Executive,sk.bnguyen,Ben Nguyen,CFO
-HR,sk.hr,Avery Park,HR Specialist
-HR,sk.tsingh,Tara Singh,Recruiter
-HR,sk.egrant,Elijah Grant,HR Manager
-HR,sk.sross,Sasha Ross,Benefits Coordinator
-Finance,sk.finance,Morgan Bell,Accountant
-Finance,sk.jwong,Jesse Wong,Controller
-Finance,sk.plee,Parker Lee,Payroll Specialist
-Finance,sk.kmartin,Kim Martin,Accounts Payable Clerk
-Finance,sk.mruiz,Max Ruiz,Financial Analyst
-IT,sk.hfox,Harper Fox,IT Manager
-IT,sk.azhou,Ada Zhou,Systems Administrator
-IT,sk.jkhan,Jay Khan,Service Desk Analyst
-IT,sk.ltran,Lin Tran,Network Technician
-Engineering,sk.rdiaz,Rosa Diaz,Engineering Manager
-Engineering,sk.aali,Amir Ali,Software Engineer
-Engineering,sk.knash,Kit Nash,QA Engineer
-Engineering,sk.jgray,Jordan Gray,Product Designer
-Engineering,sk.mreed,Mina Reed,Data Engineer
-Engineering,sk.fperez,Felix Perez,Software Engineer
-Engineering,sk.twood,Taylor Wood,Technical Writer
-Engineering,sk.owest,Olivia West,Release Engineer
-Operations,sk.cyang,Casey Yang,Operations Manager
-Operations,sk.rcohen,Reese Cohen,Buyer
-Operations,sk.dstone,Drew Stone,Dispatcher
-Operations,sk.jortiz,Jamie Ortiz,Field Technician
-Operations,sk.pdean,Priya Dean,Inventory Analyst
-Operations,sk.vjones,Val Jones,Logistics Coordinator
+EmployeeId,Dept,Sam,Name,Title,ManagerSam,Location,Extension,Email,Workstation,EmploymentStatus,AccessRole
+SK-001,Executive,sk.arivera,Alex Rivera,CEO,,HQ,2101,alex.rivera@ad.slokart.lab,WS-EXEC-01,Employee,Executive
+SK-002,Executive,sk.ncole,Nora Cole,COO,sk.arivera,HQ,2102,nora.cole@ad.slokart.lab,WS-EXEC-02,Employee,Executive
+SK-003,Executive,sk.bnguyen,Ben Nguyen,CFO,sk.arivera,HQ,2103,ben.nguyen@ad.slokart.lab,WS-EXEC-03,Employee,Executive
+SK-004,HR,sk.hr,Avery Park,HR Specialist,sk.egrant,HQ,2201,avery.park@ad.slokart.lab,WS01,Employee,HR-Confidential
+SK-005,HR,sk.tsingh,Tara Singh,Recruiter,sk.egrant,HQ,2202,tara.singh@ad.slokart.lab,WS-HR-02,Employee,HR-Confidential
+SK-006,HR,sk.egrant,Elijah Grant,HR Manager,sk.ncole,HQ,2203,elijah.grant@ad.slokart.lab,WS-HR-03,Employee,HR-Confidential
+SK-007,HR,sk.sross,Sasha Ross,Benefits Coordinator,sk.egrant,HQ,2204,sasha.ross@ad.slokart.lab,WS-HR-04,Employee,HR-Confidential
+SK-008,Finance,sk.finance,Morgan Bell,Accountant,sk.jwong,HQ,2301,morgan.bell@ad.slokart.lab,WS01,Employee,Finance-Confidential
+SK-009,Finance,sk.jwong,Jesse Wong,Controller,sk.bnguyen,HQ,2302,jesse.wong@ad.slokart.lab,WS-FIN-02,Employee,Finance-Confidential
+SK-010,Finance,sk.plee,Parker Lee,Payroll Specialist,sk.jwong,HQ,2303,parker.lee@ad.slokart.lab,WS-FIN-03,Employee,Finance-Confidential
+SK-011,Finance,sk.kmartin,Kim Martin,Accounts Payable Clerk,sk.jwong,HQ,2304,kim.martin@ad.slokart.lab,WS-FIN-04,Employee,Finance-Confidential
+SK-012,Finance,sk.mruiz,Max Ruiz,Financial Analyst,sk.jwong,HQ,2305,max.ruiz@ad.slokart.lab,WS-FIN-05,Employee,Finance-Confidential
+SK-013,IT,sk.hfox,Harper Fox,IT Manager,sk.ncole,HQ,2401,harper.fox@ad.slokart.lab,WS-IT-01,Employee,IT-Standard
+SK-014,IT,sk.azhou,Ada Zhou,Systems Administrator,sk.hfox,HQ,2402,ada.zhou@ad.slokart.lab,WS-IT-02,Employee,IT-Standard
+SK-015,IT,sk.jkhan,Jay Khan,Service Desk Analyst,sk.hfox,HQ,2403,jay.khan@ad.slokart.lab,WS-IT-03,Employee,IT-Standard
+SK-016,IT,sk.ltran,Lin Tran,Network Technician,sk.hfox,HQ,2404,lin.tran@ad.slokart.lab,WS-IT-04,Employee,IT-Standard
+SK-017,Engineering,sk.rdiaz,Rosa Diaz,Engineering Manager,sk.ncole,HQ,2501,rosa.diaz@ad.slokart.lab,WS-ENG-01,Employee,Engineering-Standard
+SK-018,Engineering,sk.aali,Amir Ali,Software Engineer,sk.rdiaz,HQ,2502,amir.ali@ad.slokart.lab,WS-ENG-02,Employee,Engineering-Standard
+SK-019,Engineering,sk.knash,Kit Nash,QA Engineer,sk.rdiaz,HQ,2503,kit.nash@ad.slokart.lab,WS-ENG-03,Employee,Engineering-Standard
+SK-020,Engineering,sk.jgray,Jordan Gray,Product Designer,sk.rdiaz,HQ,2504,jordan.gray@ad.slokart.lab,WS-ENG-04,Employee,Engineering-Standard
+SK-021,Engineering,sk.mreed,Mina Reed,Data Engineer,sk.rdiaz,HQ,2505,mina.reed@ad.slokart.lab,WS-ENG-05,Employee,Engineering-Standard
+SK-022,Engineering,sk.fperez,Felix Perez,Software Engineer,sk.rdiaz,HQ,2506,felix.perez@ad.slokart.lab,WS-ENG-06,Employee,Engineering-Standard
+SK-023,Engineering,sk.twood,Taylor Wood,Technical Writer,sk.rdiaz,Remote,2507,taylor.wood@ad.slokart.lab,WS-ENG-07,Employee,Engineering-Standard
+SK-024,Engineering,sk.owest,Olivia West,Release Engineer,sk.rdiaz,HQ,2508,olivia.west@ad.slokart.lab,WS-ENG-08,Employee,Engineering-Standard
+SK-025,Operations,sk.cyang,Casey Yang,Operations Manager,sk.ncole,HQ,2601,casey.yang@ad.slokart.lab,WS-OPS-01,Employee,Operations-Standard
+SK-026,Operations,sk.rcohen,Reese Cohen,Buyer,sk.cyang,HQ,2602,reese.cohen@ad.slokart.lab,WS-OPS-02,Employee,Operations-Standard
+SK-027,Operations,sk.dstone,Drew Stone,Dispatcher,sk.cyang,Field,2603,drew.stone@ad.slokart.lab,WS-OPS-03,Employee,Operations-Standard
+SK-028,Operations,sk.jortiz,Jamie Ortiz,Field Technician,sk.cyang,Field,2604,jamie.ortiz@ad.slokart.lab,WS-OPS-04,Employee,Operations-Standard
+SK-029,Operations,sk.pdean,Priya Dean,Inventory Analyst,sk.cyang,HQ,2605,priya.dean@ad.slokart.lab,WS-OPS-05,Employee,Operations-Standard
+SK-030,Operations,sk.vjones,Val Jones,Logistics Coordinator,sk.cyang,Field,2606,val.jones@ad.slokart.lab,WS-OPS-06,Employee,Operations-Standard

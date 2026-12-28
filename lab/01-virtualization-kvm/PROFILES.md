@@ -1,0 +1,24 @@
+# Lab operating profiles
+
+These are startup/shutdown groupings, not claims that every guest is
+currently deployed. `labctl.sh` never creates a guest and does not mutate the
+host network. It starts and stops only the named guests after an operator
+explicitly invokes it.
+
+| Profile | Current guests | Planned memory | Purpose | State |
+| --- | --- | ---: | --- | --- |
+| `core` | FW01, DC01, WS01 | 18 GiB | domain and workstation baseline | READY FOR DEPLOYMENT |
+| `business` | core + SRV01 | 22 GiB | add DMZ web service | READY FOR DEPLOYMENT |
+| `security` | core + SRV01 + SO01 | 54 GiB | monitoring and incident exercise | READY FOR DEPLOYMENT; verify Security Onion capacity first |
+| `forensics` | DFIR01 | 8 GiB | offline evidence analysis | PLANNED |
+
+The planned inventory also names FS01, WS02 and LNX01. They are not defined
+in the current `virtlab.py` guest map and must not be started by inventing
+libvirt names. `SOC01` in the long-term plan corresponds to the existing
+project name SO01; keep that naming distinction explicit.
+
+The 96 GiB workstation target leaves nominal headroom for Fedora, but actual
+available memory changes with desktop workload. Stop optional guests before
+starting SO01 and keep captures on a filesystem with measured free space.
+The Security Onion minimums and release guidance must be checked against the
+media version before a live install.

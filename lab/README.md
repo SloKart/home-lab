@@ -94,6 +94,14 @@ bash lab/01-virtualization-kvm/labctl.sh start core
 bash lab/01-virtualization-kvm/labctl.sh stop core
 ```
 
+The controller accepts the read-only planning profiles `core`, `business`,
+`security` and `forensics` (the historical names `web`, `soc` and `offline`
+remain aliases). `core` starts FW01, DC01 and WS01; `business` adds SRV01;
+`security` adds SO01; `forensics` selects DFIR01 only. These commands still
+require an explicit operator invocation and confirmations for FW01/DC01.
+See [the profile notes](01-virtualization-kvm/PROFILES.md) before changing
+which guests run together.
+
 Use matching profiles for start and stop. Stop dependent machines first. Never stop a shared gateway under a running workload. For the first baseline, shut down cleanly and back up the entire set including VM XML, disks, UEFI variables and TPM state to private storage. Test restore on an isolated copy. Avoid reverting only a domain controller. For rollback of the **new network only**, shut down all attached guests, confirm no ports or consumers remain, then stop and undefine only the lab network and remove only the bridge you created. Keep disks intact.
 
 ## References

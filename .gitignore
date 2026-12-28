@@ -1,0 +1,9 @@
+# Generated deployment media and checksums stay outside normal Git history.
+SK-Company.iso
+SK-Company.iso.sha256
+SK-Company.manifest.txt
+lab/03-windows-ad-gpo/company/SK-Company.iso
+lab/03-windows-ad-gpo/company/SK-Company.iso.sha256
+lab/03-windows-ad-gpo/company/SK-Company.manifest.txt
+__pycache__/
+*.py[cod]

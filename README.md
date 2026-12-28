@@ -2,7 +2,16 @@
 
 I built a Windows Server 2025 Active Directory domain on Fedora KVM, automated Windows 11 enrollment with PowerShell, and verified workstation membership and the computer secure channel after reboot.
 
+**Current state:** live domain enrollment is documented; company automation,
+synthetic operations records, event analysis and evidence tooling are offline
+tested or ready for deployment. See the [validation status](docs/VALIDATION-STATUS.md)
+for the boundary between live evidence and prepared work.
+
 **[Read the deployment and troubleshooting log](lab/03-windows-ad-gpo/domain-join.md)** · [Enrollment automation](lab/03-windows-ad-gpo/ws01.py) · [Build guide](lab/README.md)
+
+[Company identity model](lab/03-windows-ad-gpo/company/ARCHITECTURE.md) ·
+[Operations and recovery](docs/OPERATIONS-AND-RECOVERY.md) ·
+[Portfolio guide](docs/PORTFOLIO-GUIDE.md)
 
 ## Project highlights
 
@@ -68,6 +77,7 @@ flowchart TB
 | **03 — Windows Server & AD** | AD DS promotion, DHCP, OU/RBAC design, Windows LAPS, Script Block & 4688 auditing | [Domain join](lab/03-windows-ad-gpo/domain-join.md), [enrollment helper](lab/03-windows-ad-gpo/ws01.py), [provision-ad-and-gpos.ps1](lab/03-windows-ad-gpo/provision-ad-and-gpos.ps1) |
 | **04 — Linux Server & Ansible** | DMZ configuration (key-only SSH, UFW, `auditd`, Fail2ban, rsyslog) | [harden-dmz.yml](lab/04-linux-server-ansible/harden-dmz.yml) |
 | **05 — SIEM & Incident Response** | DNS and HTTP incident triage, offline evidence handoff | [SIEM & IR Runbook](lab/05-siem-and-ir/README.md) |
+| **Operations & evidence** | Synthetic tickets/assets, event analysis and SHA-256 manifests | [operations.py](lab/operations.py), [event fixtures](lab/05-siem-and-ir/events.csv), [evidence tool](lab/07-dfir/evidence_manifest.py) |
 
 ---
 

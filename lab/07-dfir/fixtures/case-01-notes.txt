@@ -1,0 +1,3 @@
+SYNTHETIC FIXTURE ONLY
+Case: DNS versus web service tabletop
+No live endpoint, personal data, malware, or captured evidence is present.

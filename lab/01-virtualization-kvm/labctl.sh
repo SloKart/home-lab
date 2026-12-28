@@ -5,8 +5,11 @@ export LC_ALL=C
 v() { virsh -c qemu:///system "$@"; }
 case "${2:-core}" in
     core) guests=(FW01 DC01 WS01) ;;
+    business) guests=(FW01 DC01 WS01 SRV01) ;;
     web) guests=(FW01 DC01 WS01 SRV01) ;;
+    security) guests=(FW01 DC01 SO01 WS01 SRV01) ;;
     soc) guests=(FW01 DC01 SO01 WS01 SRV01) ;;
+    forensics) guests=(DFIR01) ;;
     offline) guests=(DFIR01) ;;
     *) echo "Choose core, web, soc or offline" >&2; exit 2 ;;
 esac
@@ -41,5 +44,5 @@ case "${1:-status}" in
             done
             [[ "$state" == 'shut off' ]] || { echo "Timeout: $guest remains active" >&2; exit 1; }
         done ;;
-    *) echo "Usage: bash labctl.sh {status|start|stop} [core|web|soc|offline]" >&2; exit 2 ;;
+    *) echo "Usage: bash labctl.sh {status|start|stop} [core|business|security|forensics]" >&2; exit 2 ;;
 esac
