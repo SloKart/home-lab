@@ -1,6 +1,7 @@
 """Validate and summarize the synthetic service desk and asset records."""
 import argparse
 import csv
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -10,6 +11,7 @@ ASSETS = ROOT / '10-assets' / 'assets.csv'
 
 TICKET_FIELDS = {'Ticket', 'Requester', 'Department', 'Asset', 'Category', 'Priority', 'Impact', 'Urgency', 'Symptoms', 'DiagnosticSteps', 'Findings', 'Resolution', 'Validation', 'UserCommunication', 'EscalationCriteria', 'ClosureNotes'}
 ASSET_FIELDS = {'AssetTag', 'DeviceType', 'Manufacturer', 'Model', 'Serial', 'AssignedSam', 'Department', 'Location', 'OperatingSystem', 'Status', 'AcquisitionDate', 'WarrantyExpiration', 'ReplacementDate', 'LifecycleState'}
+SOLUTION_FIELDS = {'Findings', 'Resolution', 'Validation', 'UserCommunication', 'EscalationCriteria', 'ClosureNotes'}
 
 
 def read_csv(path):
@@ -46,13 +48,31 @@ def validate(tickets_path=TICKETS, assets_path=ASSETS):
     return {'staff': len(staff), 'tickets': len(tickets), 'assets': len(assets), 'assigned_assets': sum(bool(row['AssignedSam']) for row in assets)}
 
 
+def ticket_view(tickets_path=TICKETS, view='solution'):
+    rows = read_csv(tickets_path)
+    if view not in {'exercise', 'solution'}:
+        raise ValueError('ticket view must be exercise or solution')
+    fields = list(rows[0]) if rows else []
+    if view == 'exercise':
+        fields = [field for field in fields if field not in SOLUTION_FIELDS]
+    return fields, [{field: row[field] for field in fields} for row in rows]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--tickets', type=Path, default=TICKETS)
     parser.add_argument('--assets', type=Path, default=ASSETS)
+    parser.add_argument('--view', choices=('summary', 'exercise', 'solution'), default='summary',
+                        help='print a learner-facing or full ticket CSV to stdout')
     args = parser.parse_args()
     summary = validate(args.tickets, args.assets)
-    print('Validated synthetic operations records:', ', '.join(f'{key}={value}' for key, value in summary.items()))
+    if args.view == 'summary':
+        print('Validated synthetic operations records:', ', '.join(f'{key}={value}' for key, value in summary.items()))
+    else:
+        fields, rows = ticket_view(args.tickets, args.view)
+        writer = csv.DictWriter(sys.stdout, fieldnames=fields, lineterminator='\n')
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 if __name__ == '__main__':
