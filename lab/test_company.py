@@ -13,6 +13,8 @@ class CompanyPlanTests(unittest.TestCase):
             cls.rows = list(csv.DictReader(handle))
         cls.ps1 = (ROOT / 'COMPANY.PS1').read_text(encoding='utf-8')
         cls.lifecycle = (ROOT / 'IDENTITY-LIFECYCLE.PS1').read_text(encoding='utf-8')
+        cls.preflight = (ROOT / 'PREFLIGHT.PS1').read_text(encoding='utf-8')
+        cls.builder = (ROOT / 'build.py').read_text(encoding='utf-8')
 
     def test_roster_is_complete_and_unique(self):
         self.assertEqual(len(self.rows), 30)
@@ -48,6 +50,24 @@ class CompanyPlanTests(unittest.TestCase):
         self.assertIn("SK-COMPANY-OWNED", self.ps1)
         self.assertNotIn('Set-GPRegistryValue -Name $policy -Key HKLM', self.ps1)
 
+    def test_company_script_validates_real_group_and_file_permissions(self):
+        self.assertIn('Get-ADGroupMember -Identity $l', self.ps1)
+        self.assertIn('Get-SmbShareAccess -Name "SK-$d"', self.ps1)
+        self.assertIn('Get-Acl -LiteralPath "$folder\\$d"', self.ps1)
+
+    def test_logon_mapping_selects_one_department_for_the_signed_in_user(self):
+        self.assertIn('%LOGONSERVER%\\SK-$d', self.ps1)
+        self.assertIn('%USERNAME%', self.ps1)
+        self.assertIn("if exist S:\\ exit /b 0", self.ps1)
+        self.assertNotIn('$map+="if exist $unc\\Welcome.txt', self.ps1)
+
+    def test_read_only_preflight_and_media_include_all_operator_inputs(self):
+        self.assertIn('No changes were made', self.preflight)
+        self.assertIn('Get-ADDomainController -Filter *', self.preflight)
+        self.assertIn('SYSVOL Policies path', self.preflight)
+        self.assertIn("'PREFLIGHT.PS1'", self.builder)
+        self.assertIn("'PREFLIGHT.CMD'", self.builder)
+
     def test_lifecycle_script_is_scoped_and_supports_whatif(self):
         self.assertIn('[CmdletBinding(SupportsShouldProcess=$true', self.lifecycle)
         self.assertIn("$rootName='SK-Demo'", self.lifecycle)
@@ -55,6 +75,13 @@ class CompanyPlanTests(unittest.TestCase):
         for operation in ('New', 'Transfer', 'SetManager', 'Disable', 'Enable', 'Unlock', 'ResetPassword', 'ExportAccessReview'):
             self.assertIn(operation, self.lifecycle)
         self.assertNotRegex(self.lifecycle, r'(?i)(password|secret)\s*=\s*[\'\"]')
+
+    def test_lifecycle_prevalidates_new_roster_before_creating_accounts(self):
+        self.assertIn('Get-ReviewedRows $CsvPath', self.lifecycle)
+        self.assertIn('CSV contains duplicate SAM accounts', self.lifecycle)
+        self.assertIn('CSV contains duplicate employee IDs', self.lifecycle)
+        self.assertLess(self.lifecycle.index('Get-ReviewedRows $CsvPath'), self.lifecycle.index('New-ADUser'))
+        self.assertIn('Run this tool on the lab DC01 only', self.lifecycle)
 
 
 if __name__ == '__main__':

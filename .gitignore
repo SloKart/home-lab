@@ -5,5 +5,6 @@ SK-Company.manifest.txt
 lab/03-windows-ad-gpo/company/SK-Company.iso
 lab/03-windows-ad-gpo/company/SK-Company.iso.sha256
 lab/03-windows-ad-gpo/company/SK-Company.manifest.txt
+artifacts/
 __pycache__/
 *.py[cod]

@@ -52,10 +52,16 @@ function Check-Company {
     if ($users.Count -ne 30) { throw "Found $($users.Count) users. Inspect the partial build." }
     foreach ($d in $departments) {
         $g=Get-ADGroup "SK-G-$d"
-        $l=Get-ADGroup "SK-L-$d" -Properties Members
-        if ($g.DistinguishedName -notin $l.Members -or $l.Members.Count -ne 1) { throw "Check nesting for $d" }
+        $l=Get-ADGroup "SK-L-$d"
+        $nested=@(Get-ADGroupMember -Identity $l -ErrorAction Stop)
+        if ($nested.Count -ne 1 -or $nested[0].DistinguishedName -ne $g.DistinguishedName) { throw "Check nesting for $d" }
         $share=Get-SmbShare -Name "SK-$d"
         if ($share.Path -ne "$folder\$d") { throw "Check share $d" }
+        $shareAcl=@(Get-SmbShareAccess -Name "SK-$d" | Where-Object { $_.AccessControlType -eq 'Allow' })
+        $resource="$($domain.NetBIOSName)\SK-L-$d"
+        if (!($shareAcl | Where-Object { $_.AccountName -eq $resource -and $_.AccessRight -eq 'Change' })) { throw "Check SMB permission for $d" }
+        $folderAcl=Get-Acl -LiteralPath "$folder\$d"
+        if (!($folderAcl.Access | Where-Object { $_.IdentityReference.Value -eq $resource -and $_.FileSystemRights.ToString() -match 'Modify' })) { throw "Check NTFS permission for $d" }
         foreach ($u in $users) {
             if (($u.Department -eq $d) -ne ($g.DistinguishedName -in $u.MemberOf)) { throw "Check group for $($u.SamAccountName)" }
         }
@@ -178,8 +184,11 @@ foreach ($d in $departments) {
     Set-Content -LiteralPath "$folder\$d\Welcome.txt" -Value "Fictional $d team workspace" -Encoding ASCII
     $account="$($domain.NetBIOSName)\SK-L-$d"
     New-SmbShare -Name "SK-$d" -Path "$folder\$d" -FullAccess $admins -ChangeAccess $account -FolderEnumerationMode AccessBased | Out-Null
-    $unc="\\$env:COMPUTERNAME\SK-$d"
-    $map+="if exist $unc\Welcome.txt net use S: $unc /persistent:no"
+    # One conditional per roster identity prevents the old script from
+    # overwriting S: once for every department during the same logon.
+    foreach ($employee in ($staff | Where-Object Dept -eq $d)) {
+        $map+="if /I `"%USERNAME%`"==`"$($employee.Sam)`" net use S: %LOGONSERVER%\SK-$d /persistent:no"
+    }
 }
 New-Item -Path $logon -ItemType File -Value (($map -join [Environment]::NewLine)+[Environment]::NewLine) | Out-Null
 foreach ($u in $staff) {

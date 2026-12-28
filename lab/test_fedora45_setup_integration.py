@@ -168,7 +168,13 @@ class FedoraSetupIntegrationTests(unittest.TestCase):
                     printf 'owner=slokart-home-lab' >"$owner"
                     ;;
                 *"get Bridge ovs-lab external_ids"*)
-                    [[ ${MOCK_DELAY_AFTER_ADD:-0} != 0 ]] && sleep "$MOCK_DELAY_AFTER_ADD"
+                    if [[ ${MOCK_DELAY_AFTER_ADD:-0} != 0 ]]; then
+                        # A SIGTERM during the ownership probe must make the
+                        # mocked command fail closed; otherwise the shell can
+                        # continue to the final successful predicate and hide
+                        # the interrupted probe.
+                        sleep "$MOCK_DELAY_AFTER_ADD" || exit $?
+                    fi
                     [[ -f "$owner" ]] && printf '"slokart-home-lab"' || exit 1
                     ;;
                 *"list-ports ovs-lab"*)

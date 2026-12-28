@@ -11,7 +11,9 @@ for the boundary between live evidence and prepared work.
 
 [Company identity model](lab/03-windows-ad-gpo/company/ARCHITECTURE.md) ·
 [Operations and recovery](docs/OPERATIONS-AND-RECOVERY.md) ·
-[Portfolio guide](docs/PORTFOLIO-GUIDE.md)
+[Architecture](docs/ARCHITECTURE.md) · [Deployment runbook](docs/DEPLOYMENT-RUNBOOK.md) ·
+[Security operations](docs/SECURITY-OPERATIONS.md) · [Backup and recovery](docs/BACKUP-DR.md) ·
+[Portfolio guide](docs/PORTFOLIO-GUIDE.md) · [Interview guide](docs/INTERVIEW-GUIDE.md)
 
 ## Project highlights
 

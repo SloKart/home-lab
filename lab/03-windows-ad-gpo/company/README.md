@@ -13,15 +13,15 @@ From this directory run
 ```bash
 python3 -m venv /tmp/sk-company-venv
 /tmp/sk-company-venv/bin/python -m pip install pycdlib==1.23.0
-/tmp/sk-company-venv/bin/python build.py --output /home/slokart/Downloads/SK-Company-v3.iso
+/tmp/sk-company-venv/bin/python build.py --output /home/slokart/Downloads/SK-Company-v4.iso
 ```
 
-The builder reads the committed PowerShell and CSV sources, refuses to overwrite an existing image, verifies every file read back from the ISO, and writes a sidecar SHA-256 and source manifest next to the image. ISO timestamps may vary. Keep generated media and sidecars out of Git. The output above produces `/home/slokart/Downloads/SK-Company-v3.iso`, `/home/slokart/Downloads/SK-Company-v3.iso.sha256` and `/home/slokart/Downloads/SK-Company-v3.manifest.txt`.
+The builder reads the committed PowerShell and CSV sources, refuses to overwrite an existing image, verifies every file read back from the ISO, and writes a sidecar SHA-256 and source manifest next to the image. ISO timestamps may vary. Keep generated media and sidecars out of Git. The output above produces `/home/slokart/Downloads/SK-Company-v4.iso`, `/home/slokart/Downloads/SK-Company-v4.iso.sha256` and `/home/slokart/Downloads/SK-Company-v4.manifest.txt`.
 
 ## Run in the isolated lab
 
 1. Back up the lab first. The scripts expect DC01 as the only controller for ad.slokart.lab (SLOKART) and a domain-joined WS01.
-2. Mount the disc on DC01. Read README.TXT and review the scripts and roster. Run PREVIEW.CMD as administrator. Stop if SYSVOL, NETLOGON, advertising or name checks fail. `MENU.CMD` is an equivalent menu-driven launcher.
+2. Mount the disc on DC01. Read README.TXT and review the scripts and roster. Run PREFLIGHT.CMD as administrator first; it is read-only and must pass. Then run PREVIEW.CMD as administrator. Stop if SYSVOL, NETLOGON, advertising or name checks fail. `MENU.CMD` is an equivalent menu-driven launcher.
 3. Run APPLY.CMD as administrator, confirm with BUILD and enter two distinct lab passwords of at least 14 characters that meet domain policy. Run VERIFY.CMD elevated. Changes are not transactional. If setup stops midway, inspect the failure before doing anything else. Restore the backup for a clean reset.
 4. Mount the disc on WS01. Sign in separately as each pilot and run ACCESS.CMD without elevation. Check the policy in gpresult and allow time for the S: mapping.
 5. Sign sk.hr out fully. Run TRANSFER.CMD elevated on DC01 and confirm with MOVE. Sign back in on WS01 and repeat the test. Sign out before reversing with RETURN.CMD. DISABLE.CMD optionally disables sk.hr without terminating existing sessions.
@@ -43,6 +43,6 @@ Each employee is a member of one `SK-G-<Department>` global role group. That gro
 | `\\DC01\SK-Finance` | `SK-L-Finance` | Change | Modify | Finance role group |
 | `\\DC01\SK-<Department>` | Matching domain-local group | Change | Modify | Matching department only |
 
-The current build is a two-VM demonstration. A production-shaped follow-up is to move the folders and shares to FS01 while retaining the global-to-domain-local group model, then validate effective access after a fresh logon and Kerberos ticket refresh.
+The current build is a two-VM demonstration. A production-shaped follow-up is to move the folders and shares to FS01 while retaining the global-to-domain-local group model, then validate effective access after a fresh logon and Kerberos ticket refresh. The generated `SK-Drive.cmd` maps only the signed-in user's department and does not overwrite `S:` repeatedly for other departments.
 
 Record actual results separately. A missing file or network error does not prove access was denied. Keep passwords and raw logs private.

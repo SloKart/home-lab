@@ -30,8 +30,18 @@ def main():
         iso_name = name.replace('.', '_').replace('-', '_')
         iso.add_fp(BytesIO(content), len(content), iso_path='/' + iso_name + ';1', joliet_path='/' + name)
 
-    for filename in ('COMPANY.PS1', 'IDENTITY-LIFECYCLE.PS1', 'STAFF.CSV'):
+    for filename in ('COMPANY.PS1', 'IDENTITY-LIFECYCLE.PS1', 'PREFLIGHT.PS1', 'STAFF.CSV'):
         add(filename, (ROOT / filename).read_text(encoding='utf-8'))
+    add('PREFLIGHT.CMD', r'''@echo off
+cd /d "%~dp0"
+if /I not "%COMPUTERNAME%"=="DC01" (
+ echo Use this launcher on DC01 only.
+ pause
+ exit /b 1
+)
+powershell.exe -NoProfile -File "%~dp0PREFLIGHT.PS1"
+if errorlevel 1 echo STOP. No changes were made; review the blocked check.
+pause''')
     for mode in ('Preview', 'Apply', 'Verify', 'Transfer', 'Return', 'Disable', 'Remove'):
         add(mode.upper() + '.CMD', r'''@echo off
 cd /d "%~dp0"
@@ -58,19 +68,21 @@ if errorlevel 1 echo Run this launcher as administrator.&pause&exit /b 1
 :menu
 cls
 echo SloKart company lab - choose an operation
-echo 1 Preview  2 Apply  3 Verify  4 Transfer  5 Return  6 Disable  7 Remove  0 Exit
+echo 1 Preflight  2 Preview  3 Apply  4 Verify  5 Transfer  6 Return  7 Disable  8 Remove  0 Exit
 set /p choice=Choice:
 if "%choice%"=="0" exit /b 0
 set mode=
-if "%choice%"=="1" set mode=Preview
-if "%choice%"=="2" set mode=Apply
-if "%choice%"=="3" set mode=Verify
-if "%choice%"=="4" set mode=Transfer
-if "%choice%"=="5" set mode=Return
-if "%choice%"=="6" set mode=Disable
-if "%choice%"=="7" set mode=Remove
+if "%choice%"=="1" set mode=Preflight
+if "%choice%"=="2" set mode=Preview
+if "%choice%"=="3" set mode=Apply
+if "%choice%"=="4" set mode=Verify
+if "%choice%"=="5" set mode=Transfer
+if "%choice%"=="6" set mode=Return
+if "%choice%"=="7" set mode=Disable
+if "%choice%"=="8" set mode=Remove
 if not defined mode echo Invalid choice.&pause&goto menu
-powershell.exe -NoProfile -File "%~dp0COMPANY.PS1" -Mode %mode%
+if /I "%mode%"=="Preflight" powershell.exe -NoProfile -File "%~dp0PREFLIGHT.PS1"
+if /I not "%mode%"=="Preflight" powershell.exe -NoProfile -File "%~dp0COMPANY.PS1" -Mode %mode%
 pause
 goto menu''')
     add('ACCESS.CMD', r'''@echo off
@@ -91,7 +103,7 @@ net use S:
 gpresult /r /scope user
 pause''')
     add('README.TXT', r'''SLOKART TECHNOLOGIES | Active Directory access lab
-Version 2 | Fictional data | Single disposable lab DC only
+Version 3 | Fictional data | Single disposable lab DC only
 
 1. BEFORE
 Use an elevated lab administrator session on DC01. Read COMPANY.PS1,
@@ -101,6 +113,9 @@ file server in production. No firewall, schema, DHCP, or default policy
 changes. No password files.
 
 2. ON DC01
+Run PREFLIGHT.CMD first. It is read-only and confirms the expected computer,
+domain, single controller, SYSVOL, NETLOGON and DC health checks. It must pass
+before any other launcher is used.
 Right-click PREVIEW.CMD > Run as administrator. Check the domain and
 preflight results. If SYSVOL, NETLOGON, advertising or name checks fail,
 stop and investigate. If PowerShell policy blocks scripts, do not weaken it.
@@ -123,7 +138,8 @@ sk.hr                        read     denied      SK-HR
 sk.finance                   denied   read        SK-Finance
 sk.hr after transfer         denied   read        SK-Finance
 
-The logon script maps S: if free. Windows can delay logon scripts.
+The generated logon script maps S: once to the signed-in user's department if
+the drive is free. Windows can delay logon scripts.
 Check direct share access first. If S: is late, wait a few minutes.
 The policy is SK Demo - user screen lock (15 minutes). A missing file,
 network error or missing policy is not proof of access denial. Check DNS,
