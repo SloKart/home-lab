@@ -30,7 +30,7 @@ The project uses four honest states:
 | Synthetic SIEM risk scoring | OFFLINE TESTED | Deterministic risk weights and JSON priority handoff are available for the 12-record fixture; no live collector is claimed. |
 | Windows AD/workstation validation scripts | READY FOR DEPLOYMENT | `AD-VALIDATION.PS1` and `WS-VALIDATION.PS1` are read-only and require live Windows execution. |
 | Group Policy inventory | OFFLINE TESTED / READY FOR DEPLOYMENT | Eight named policies are machine-validated as two source/package implemented and six planned; unsafe domain-root targets are rejected. |
-| Offline acceptance gate | OFFLINE TESTED | `lab/acceptance.py` runs both test suites, Python compilation, shell syntax checks and optional company-media checksum verification; it starts no guests and changes no host state. |
+| Offline acceptance gate | OFFLINE TESTED | `lab/acceptance.py` runs both test suites, Python compilation, shell syntax checks and optional company-media checksum verification; CI uploads its JSON report. It starts no guests and changes no host state. |
 | Recovery objectives and restore controls | OFFLINE TESTED / READY FOR DEPLOYMENT | Five services have machine-validated RTO/RPO targets, independent recovery sources, validation steps and snapshot/private-storage safeguards; no backup or restore was performed. |
 | Identity lifecycle workflows | READY FOR DEPLOYMENT | Named administrative actions are mapped to the scoped lifecycle script with secure-password and `-WhatIf` procedures. |
 | WEF, Sysmon, OPNsense and DFIR runbooks | READY FOR DEPLOYMENT | Operator procedures, scoped Sysmon pilot and evidence template exist; no collector, endpoint telemetry, firewall or evidence guest was changed. |

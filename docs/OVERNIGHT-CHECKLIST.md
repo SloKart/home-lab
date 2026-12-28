@@ -13,6 +13,7 @@ claim of live deployment.
 - [x] Add a scoped read-only Windows evidence capture script and package it.
 - [x] Add machine-validated network and Group Policy inventories.
 - [x] Add a single offline acceptance harness and CI media gate.
+- [x] Publish the CI acceptance JSON as a downloadable workflow artifact.
 - [x] Add machine-validated RTO/RPO and recovery-source controls.
 - [x] Add file-service, monitoring, recovery and portfolio operator guidance.
 - [x] Add preview-capable FS01, WS02, LNX01 and SOC01 guest definitions.
