@@ -5,6 +5,13 @@ currently deployed. `labctl.sh` never creates a guest and does not mutate the
 host network. It starts and stops only the named guests after an operator
 explicitly invokes it.
 
+The machine-readable [resource plan](resource-plan.json) models the longer-
+term CORE/BUSINESS/SECURITY/FORENSICS combinations and validates memory
+headroom. Its conceptual `core` profile is DC01 + WS01; the operational
+`labctl.sh core` alias includes FW01 because the current segmented lab needs a
+gateway. This distinction avoids silently starting a firewall when only the
+domain pair is being planned.
+
 | Profile | Current guests | Planned memory | Purpose | State |
 | --- | --- | ---: | --- | --- |
 | `core` | FW01, DC01, WS01 | 18 GiB | domain and workstation baseline | READY FOR DEPLOYMENT |

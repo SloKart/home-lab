@@ -22,6 +22,12 @@ class EventAnalysisTests(unittest.TestCase):
         self.assertIn(1102, ids)
         self.assertIn(4663, ids)
 
+    def test_high_signal_timeline_prioritizes_security_actions(self):
+        events = MODULE.high_signal_events(MODULE.read_events(MODULE.DEFAULT))
+        self.assertEqual(len(events), 8)
+        self.assertEqual(events[0]['EventId'], '4740')
+        self.assertEqual(events[-1]['EventId'], '4663')
+
 
 if __name__ == '__main__':
     unittest.main()

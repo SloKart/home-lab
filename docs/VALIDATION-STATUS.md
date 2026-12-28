@@ -17,8 +17,10 @@ The project uses four honest states:
 | Company roster, AGDLP package and lifecycle source | OFFLINE TESTED / READY FOR DEPLOYMENT | 30-record CSV tests, source guards and static PowerShell checks; no live rerun in this session. |
 | `SK-Company-v3.iso` | OFFLINE TESTED | Builder read back all 13 Joliet files and emitted SHA-256 sidecar. |
 | KVM/OVS definitions and safety checks | OFFLINE TESTED | Existing Python and shell tests pass; privileged sockets were not changed. |
+| Workstation GPO scope and FS01 migration source | OFFLINE TESTED / READY FOR DEPLOYMENT | GPO root-link regression test and guarded FS01 Preview/Apply/Verify source; no Windows execution here. |
+| Resource profiles | OFFLINE TESTED | JSON plan validates 16 GiB host reserve and all profile references. |
 | Synthetic ticket and asset records | OFFLINE TESTED | Cross-reference validator passes 20 tickets and 20 assets. |
-| Synthetic event analysis and evidence manifest | OFFLINE TESTED | 12 event fixture records and temporary manifest test pass. |
+| Synthetic event analysis and evidence manifest | OFFLINE TESTED | 12 event fixture records, high-signal timeline and temporary manifest test pass. |
 | Firewall, DHCP/GPO delivery, FS01, SIEM, Ansible, DFIR guest | PLANNED / READY FOR DEPLOYMENT | Documentation and templates exist; live mutation is deliberately deferred. |
 
 ## Required live evidence

@@ -2,6 +2,9 @@
 
 **Status:** Exercise specification. No live incident or capture is claimed. Use only lab-owned endpoints and synthetic records.
 
+See the [defensive monitoring plan](MONITORING-PLAN.md) and run the offline
+fixture review with `python3 lab/05-siem-and-ir/analyze_events.py --high-signal`.
+
 ## Case 01 · Is it DNS or the web service?
 
 **Ticket:** A user can reach the status page by address but not by name. Decide whether the problem is the name, route, service or endpoint. Reuse the [offline exercise](../../README.md#when-did-service-recover) to practice the distinction.

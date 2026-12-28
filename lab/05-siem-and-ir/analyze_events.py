@@ -32,13 +32,24 @@ def summarize(rows):
     }
 
 
+def high_signal_events(rows):
+    """Return events that deserve analyst review before routine events."""
+    return [row for row in rows if int(row['EventId']) in {4740, 4724, 4725, 4728, 4729, 4719, 1102, 4663}]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('events', nargs='?', type=Path, default=DEFAULT)
+    parser.add_argument('--high-signal', action='store_true', help='print a compact review timeline')
     args = parser.parse_args()
-    summary = summarize(read_events(args.events))
+    rows = read_events(args.events)
+    summary = summarize(rows)
     for key, value in summary.items():
         print(f'{key}: {value}')
+    if args.high_signal:
+        print('high-signal timeline:')
+        for row in high_signal_events(rows):
+            print(f"{row['EventTimeUtc']} {row['Source']} {row['EventId']} {row['Subject']} -> {row['Target']} | {row['Action']} | {row['Result']}")
 
 
 if __name__ == '__main__':
