@@ -28,7 +28,7 @@ The project uses four honest states:
 | Windows AD/workstation validation scripts | READY FOR DEPLOYMENT | `AD-VALIDATION.PS1` and `WS-VALIDATION.PS1` are read-only and require live Windows execution. |
 | Identity lifecycle workflows | READY FOR DEPLOYMENT | Named administrative actions are mapped to the scoped lifecycle script with secure-password and `-WhatIf` procedures. |
 | WEF, Sysmon, OPNsense and DFIR runbooks | READY FOR DEPLOYMENT | Operator procedures, scoped Sysmon pilot and evidence template exist; no collector, endpoint telemetry, firewall or evidence guest was changed. |
-| Firewall, DHCP/GPO delivery, FS01, SIEM, Ansible, DFIR guest | PLANNED / READY FOR DEPLOYMENT | Documentation and templates exist; live mutation is deliberately deferred. |
+| Firewall, DHCP/GPO delivery, FS01, SIEM, Ansible, DFIR guest | PLANNED / READY FOR DEPLOYMENT | Documentation, templates and the [sanitized live-evidence checklist](LIVE-EVIDENCE-CHECKLIST.md) exist; live mutation is deliberately deferred. |
 
 ## Required live evidence
 
