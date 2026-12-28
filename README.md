@@ -90,7 +90,7 @@ flowchart TB
 | **05 — SIEM & Incident Response** | Synthetic event analysis, WEF deployment plan and offline evidence handoff | [SIEM & IR Runbook](lab/05-siem-and-ir/README.md), [WEF plan](lab/05-siem-and-ir/WEF-PLAN.md) |
 | **06 — File services & operations** | Scoped GPOs, FS01 migration target, resource profiles and synthetic operations | [GPO plan](lab/03-windows-ad-gpo/GPO-PLAN.md), [FS01 script](lab/03-windows-ad-gpo/FS01-file-services.ps1), [resource plan](lab/01-virtualization-kvm/PROFILES.md) |
 | **07 — Linux administration** | Future LNX01 hardening, read-only health checks and Ansible deployment safety | [LNX01 plan](lab/04-linux-server-ansible/LNX01-PLAN.md), [health check](lab/04-linux-server-ansible/linux-health.sh) |
-| **Operations & evidence** | Synthetic tickets/assets, asset proposals, event analysis and SHA-256 manifests | [operations.py](lab/operations.py), [asset tools](lab/10-assets/asset_tools.py), [event fixtures](lab/05-siem-and-ir/events.csv), [evidence tool](lab/07-dfir/evidence_manifest.py) |
+| **Operations & evidence** | Synthetic tickets/assets, asset proposals, event analysis, recovery objectives and SHA-256 manifests | [operations.py](lab/operations.py), [recovery plan](lab/08-backup-recovery/recovery-plan.json), [asset tools](lab/10-assets/asset_tools.py), [event fixtures](lab/05-siem-and-ir/events.csv), [evidence tool](lab/07-dfir/evidence_manifest.py) |
 
 ---
 

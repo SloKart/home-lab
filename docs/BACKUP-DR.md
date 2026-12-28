@@ -1,5 +1,11 @@
 # Backup and disaster recovery plan
 
+The machine-readable [recovery plan](../lab/08-backup-recovery/recovery-plan.json)
+is checked offline with `python3 lab/08-backup-recovery/recovery_plan.py`. It
+does not create backups or restore guests; it catches missing RTO/RPO targets,
+single-source recovery plans, absent validation steps and unsafe snapshot-only
+assumptions before a live recovery exercise.
+
 Snapshots are convenient short-term checkpoints; they are not backups. A
 backup is an independent, restorable copy with a recorded time, scope and
 retention policy.
