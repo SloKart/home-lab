@@ -33,6 +33,8 @@ the deployment log and local tests; future work must stay labeled as such.
   occurred.
 - Added a fixture-backed service-desk metrics view for ticket priorities,
   categories, departments and asset lifecycle state.
+- Added deterministic synthetic event risk scoring and JSON analyst handoff
+  output while preserving the explicit simulated/live evidence boundary.
 
 Do not claim production deployment, live GPO delivery, a functioning SIEM,
 or professional employment experience from this repository alone.

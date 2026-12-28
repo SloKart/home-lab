@@ -28,6 +28,11 @@ class EventAnalysisTests(unittest.TestCase):
         self.assertEqual(events[0]['EventId'], '4740')
         self.assertEqual(events[-1]['EventId'], '4663')
 
+    def test_risk_score_prioritizes_event_log_clearing(self):
+        rows = MODULE.read_events(MODULE.DEFAULT)
+        self.assertGreater(MODULE.summarize(rows)['risk_score'], 0)
+        self.assertEqual(MODULE.prioritized_events(rows)[0]['EventId'], '1102')
+
     def test_sysmon_plan_is_scoped_and_has_validation_boundary(self):
         plan = (Path(__file__).parent / '05-siem-and-ir' / 'SYSMON-PLAN.md').read_text(encoding='utf-8')
         self.assertIn('WS01 and WS02 only', plan)

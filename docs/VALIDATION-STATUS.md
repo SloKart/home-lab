@@ -27,6 +27,7 @@ The project uses four honest states:
 | Service-desk metrics view | OFFLINE TESTED | Read-only JSON summarizes 20 synthetic tickets and 20 assets by priority, category, department and lifecycle state. |
 | Asset management proposals | OFFLINE TESTED | `asset_tools.py` validates assignments, returns, warranty/replacement reports, reconciliation and offboarding proposals without editing the fixture. |
 | Synthetic event analysis and evidence manifest | OFFLINE TESTED | 12 event fixture records, high-signal timeline and temporary manifest test pass. |
+| Synthetic SIEM risk scoring | OFFLINE TESTED | Deterministic risk weights and JSON priority handoff are available for the 12-record fixture; no live collector is claimed. |
 | Windows AD/workstation validation scripts | READY FOR DEPLOYMENT | `AD-VALIDATION.PS1` and `WS-VALIDATION.PS1` are read-only and require live Windows execution. |
 | Group Policy inventory | OFFLINE TESTED / READY FOR DEPLOYMENT | Eight named policies are machine-validated as two source/package implemented and six planned; unsafe domain-root targets are rejected. |
 | Offline acceptance gate | OFFLINE TESTED | `lab/acceptance.py` runs both test suites, Python compilation, shell syntax checks and optional company-media checksum verification; it starts no guests and changes no host state. |

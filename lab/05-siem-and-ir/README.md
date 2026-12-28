@@ -4,6 +4,9 @@
 
 See the [defensive monitoring plan](MONITORING-PLAN.md) and run the offline
 fixture review with `python3 lab/05-siem-and-ir/analyze_events.py --high-signal`.
+For an evidence-friendly handoff, use
+`python3 lab/05-siem-and-ir/analyze_events.py --json`; it adds deterministic
+event risk weights and a priority-ordered copy of the synthetic records.
 
 ## Case 01 · Is it DNS or the web service?
 
