@@ -26,8 +26,12 @@ jobs:
           (cd /tmp && sha256sum -c SK-Company.iso.sha256)
       - name: Run acceptance harness
         run: python lab/acceptance.py --artifact /tmp/SK-Company.iso --require-artifact --json /tmp/offline-acceptance.json
+      - name: Generate command center dashboard
+        run: python lab/dashboard.py --output /tmp/home-lab-dashboard.html --acceptance-report /tmp/offline-acceptance.json
       - name: Publish acceptance report
         uses: actions/upload-artifact@v4
         with:
-          name: offline-acceptance-report
-          path: /tmp/offline-acceptance.json
+          name: offline-validation-evidence
+          path: |
+            /tmp/offline-acceptance.json
+            /tmp/home-lab-dashboard.html

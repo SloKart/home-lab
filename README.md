@@ -22,6 +22,11 @@ Python sources, checks shell syntax, scans for high-confidence accidental
 credentials and verifies the company ISO sidecar; it does not start guests or
 change host/network state.
 
+Generate a portfolio-ready static command center with
+`python3 lab/dashboard.py --output /tmp/home-lab-dashboard.html
+--acceptance-report /tmp/home-lab-acceptance.json`. The dashboard is built
+only from offline fixtures and validated plans; it never contacts a guest.
+
 ## Project highlights
 
 | Project | What I worked on |
