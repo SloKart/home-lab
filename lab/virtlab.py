@@ -44,13 +44,13 @@ def interfaces(name):
     return options
 
 
-def command(name, iso):
+def command(name, iso, pool=POOL):
     cpu, ram, disk, _ = GUESTS[name]
     args = ["virt-install", "--connect", URI, "--name", name,
             "--memory", str(ram * 1024), "--vcpus", str(cpu),
             "--cpu", "host-passthrough", "--machine", "q35",
             "--osinfo", "generic", "--graphics", "spice,listen=none",
-            "--disk", f"path={POOL}/{name}.qcow2,size={disk},format=qcow2,bus=sata",
+            "--disk", f"path={pool}/{name}.qcow2,size={disk},format=qcow2,bus=sata",
             "--cdrom", str(iso), "--noautoconsole"]
     if name == "WS01":
         args += ["--boot", "uefi,firmware.feature0.name=secure-boot,firmware.feature0.enabled=yes,firmware.feature1.name=enrolled-keys,firmware.feature1.enabled=yes",
@@ -110,14 +110,14 @@ def verify_guest(name, xml):
         raise ValueError("Verify Windows 11 TPM and EFI settings")
 
 
-def check_host(name):
+def check_host(name, pool=POOL):
     if not Path("/dev/kvm").exists():
         raise ValueError("KVM device missing")
     if name in virsh("list", "--all", "--name").splitlines():
         raise ValueError("Guest already exists")
-    if (POOL / (name + ".qcow2")).exists():
+    if (pool / (name + ".qcow2")).exists():
         raise ValueError("Disk already exists")
-    if shutil.disk_usage(POOL).free < (GUESTS[name][2] + 30) * 2**30:
+    if shutil.disk_usage(pool).free < (GUESTS[name][2] + 30) * 2**30:
         raise ValueError("Insufficient free space for selected guest plus 30 GiB")
     mem = int(Path("/proc/meminfo").read_text().split("MemAvailable:")[1].split()[0])
     if mem < (GUESTS[name][1] + 8) * 1024**2:
@@ -138,6 +138,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("guest", nargs="?", choices=GUESTS)
     parser.add_argument("--iso", type=Path)
+    parser.add_argument("--pool", type=Path, default=POOL,
+                        help="libvirt image directory (default: /var/lib/libvirt/images)")
     parser.add_argument("--media", type=Path, help="list local ISO names only")
     parser.add_argument("--install", action="store_true", help="create disk and start installer")
     args = parser.parse_args()
@@ -159,10 +161,11 @@ def main():
     iso = args.iso.resolve()
     if "," in str(iso):
         parser.error("avoid commas in media paths")
-    cmd = command(args.guest, iso)
+    pool = args.pool.resolve()
+    cmd = command(args.guest, iso, pool)
     print("Preview:", shlex.join(cmd), flush=True)
     if args.install:
-        check_host(args.guest)
+        check_host(args.guest, pool)
         verify_guest(args.guest, run(*cmd, "--print-xml", "1"))
         subprocess.run(cmd, check=True)
 
@@ -172,3 +175,4 @@ if __name__ == "__main__":
         main()
     except (ValueError, OSError, ET.ParseError, subprocess.SubprocessError) as exc:
         sys.exit(str(exc.stderr or exc) if isinstance(exc, subprocess.CalledProcessError) else str(exc))
+

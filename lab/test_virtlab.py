@@ -54,8 +54,9 @@ class Lab(unittest.TestCase):
     def test_windows(self):
         with self.assertRaises(ValueError):
             v.verify_guest("WS01", guest("WS01", nic("corp")))
-        args = v.command("WS01", Path("/tmp/a b.iso"))
+        args = v.command("WS01", Path("/tmp/a b.iso"), Path("/tmp/lab-images"))
         self.assertIn("/tmp/a b.iso", args)
+        self.assertIn("path=/tmp/lab-images/WS01.qcow2,size=100,format=qcow2,bus=sata", args)
         self.assertIn("emulator,model=tpm-crb,version=2.0", args)
 
     def test_plan_has_no_side_effects(self):
@@ -91,3 +92,4 @@ esac
 
 if __name__ == "__main__":
     unittest.main()
+
