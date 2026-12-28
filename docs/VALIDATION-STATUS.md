@@ -19,6 +19,7 @@ The project uses four honest states:
 | KVM/OVS definitions and safety checks | OFFLINE TESTED | Existing Python and shell tests pass; privileged sockets were not changed. |
 | Workstation GPO scope and FS01 migration source | OFFLINE TESTED / READY FOR DEPLOYMENT | GPO root-link regression test and guarded FS01 Preview/Apply/Verify source; no Windows execution here. |
 | Resource profiles | OFFLINE TESTED | JSON plan validates 16 GiB host reserve and all profile references. |
+| LNX01 Linux administration source | OFFLINE TESTED / READY FOR DEPLOYMENT | Read-only health-check syntax and Ansible hardening markers pass; not run on a guest. |
 | Synthetic ticket and asset records | OFFLINE TESTED | Cross-reference validator passes 20 tickets and 20 assets. |
 | Synthetic event analysis and evidence manifest | OFFLINE TESTED | 12 event fixture records, high-signal timeline and temporary manifest test pass. |
 | Firewall, DHCP/GPO delivery, FS01, SIEM, Ansible, DFIR guest | PLANNED / READY FOR DEPLOYMENT | Documentation and templates exist; live mutation is deliberately deferred. |

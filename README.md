@@ -78,6 +78,7 @@ flowchart TB
 | **04 — Linux Server & Ansible** | DMZ configuration (key-only SSH, UFW, `auditd`, Fail2ban, rsyslog) | [harden-dmz.yml](lab/04-linux-server-ansible/harden-dmz.yml) |
 | **05 — SIEM & Incident Response** | DNS and HTTP incident triage, offline evidence handoff | [SIEM & IR Runbook](lab/05-siem-and-ir/README.md) |
 | **06 — File services & operations** | Scoped GPOs, FS01 migration target, resource profiles and synthetic operations | [GPO plan](lab/03-windows-ad-gpo/GPO-PLAN.md), [FS01 script](lab/03-windows-ad-gpo/FS01-file-services.ps1), [resource plan](lab/01-virtualization-kvm/PROFILES.md) |
+| **07 — Linux administration** | Future LNX01 hardening, read-only health checks and Ansible deployment safety | [LNX01 plan](lab/04-linux-server-ansible/LNX01-PLAN.md), [health check](lab/04-linux-server-ansible/linux-health.sh) |
 | **Operations & evidence** | Synthetic tickets/assets, event analysis and SHA-256 manifests | [operations.py](lab/operations.py), [event fixtures](lab/05-siem-and-ir/events.csv), [evidence tool](lab/07-dfir/evidence_manifest.py) |
 
 ---
