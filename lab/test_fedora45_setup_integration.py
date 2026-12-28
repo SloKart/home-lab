@@ -1,8 +1,10 @@
 import os
 from pathlib import Path
+import signal
 import subprocess
 import tempfile
 import textwrap
+import time
 import unittest
 
 
@@ -70,6 +72,14 @@ class FedoraSetupIntegrationTests(unittest.TestCase):
             if [[ ${MOCK_FAIL_NMCLI:-0} == 1 ]]; then
                 exit 77
             fi
+            if [[ ${MOCK_FAIL_NMCLI_PROFILE:-0} == 1 && "$*" == *"connection show uuid"* ]]; then
+                exit 78
+            fi
+            if [[ "$*" == "-g UUID connection show" ]]; then
+                printf 'uuid-1\n'
+            elif [[ "$*" == *"connection show uuid"* ]]; then
+                printf 'profile-1\n'
+            fi
             exit 0
         """)
         self._write("modprobe", r"""
@@ -105,7 +115,15 @@ class FedoraSetupIntegrationTests(unittest.TestCase):
             joined="$*"
             echo "virsh $joined" >> "$MOCK_LOG"
             network="$MOCK_STATE/network"
-            if [[ "$joined" == *"list --all --name"* ]]; then
+            if [[ "$joined" == *"net-list --all --name"* ]]; then
+                if [[ ${MOCK_FAIL_NETWORK_VERIFY:-0} == 1 && -f "$network-undefined" ]]; then
+                    exit 46
+                fi
+                if [[ -f "$network" ]]; then
+                    printf 'ovs-lab\n'
+                fi
+                exit 0
+            elif [[ "$joined" == *"list --all --name"* ]]; then
                 exit 0
             elif [[ "$joined" == *"list --all"* ]]; then
                 exit 0
@@ -123,10 +141,12 @@ class FedoraSetupIntegrationTests(unittest.TestCase):
             elif [[ "$joined" == *"net-define"* ]]; then
                 printf defined >"$network"
             elif [[ "$joined" == *"net-start"* ]]; then
+                [[ ${MOCK_FAIL_NETWORK_START:-0} == 1 ]] && exit 44
                 printf active >"$network"
             elif [[ "$joined" == *"net-destroy"* ]]; then
                 printf defined >"$network"
             elif [[ "$joined" == *"net-undefine"* ]]; then
+                : >"$network-undefined"
                 rm -f "$network"
             fi
         """)
@@ -148,10 +168,15 @@ class FedoraSetupIntegrationTests(unittest.TestCase):
                     printf 'owner=slokart-home-lab' >"$owner"
                     ;;
                 *"get Bridge ovs-lab external_ids"*)
+                    [[ ${MOCK_DELAY_AFTER_ADD:-0} != 0 ]] && sleep "$MOCK_DELAY_AFTER_ADD"
                     [[ -f "$owner" ]] && printf '"slokart-home-lab"' || exit 1
                     ;;
                 *"list-ports ovs-lab"*)
                     [[ ${MOCK_FAIL_PORTS:-0} == 1 ]] && exit 41
+                    if [[ ${MOCK_DELAY_AFTER_OWNERSHIP:-0} != 0 && ! -f "$MOCK_STATE/delayed" ]]; then
+                        : >"$MOCK_STATE/delayed"
+                        sleep "$MOCK_DELAY_AFTER_OWNERSHIP"
+                    fi
                     if [[ -f "$ports" ]]; then
                         cat "$ports"
                     fi
@@ -198,7 +223,9 @@ class FedoraSetupIntegrationTests(unittest.TestCase):
                 fi
                 exit 0
             elif [[ "$joined" == "-6 route show dev ovs-lab" ]]; then
-                :
+                if [[ ${MOCK_BAD_IPV6_ROUTE:-0} == 1 && -f "$bridge" ]]; then
+                    printf '2001:db8::/64 dev ovs-lab\n'
+                fi
             fi
         """)
 
@@ -263,12 +290,104 @@ class FedoraSetupIntegrationTests(unittest.TestCase):
         self.assertIn("reason=port_check_failed", report)
         self.assertIn("ROLLBACK complete success=no", report)
 
+    def test_ipv6_address_failure_rolls_back(self):
+        result, report = self.run_setup(MOCK_BAD_IPV6="1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.state / "bridge").exists())
+        self.assertIn("IPv6", result.stderr)
+        self.assertIn("ROLLBACK removed_bridge=ovs-lab verified=yes", report)
+
+    def test_ipv6_route_failure_rolls_back(self):
+        result, report = self.run_setup(MOCK_BAD_IPV6_ROUTE="1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.state / "bridge").exists())
+        self.assertIn("IPv6 route", result.stderr)
+        self.assertIn("ROLLBACK removed_bridge=ovs-lab verified=yes", report)
+
     def test_networkmanager_failure_fails_closed_before_creation(self):
         result, report = self.run_setup(MOCK_FAIL_NMCLI="1")
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.state / "bridge").exists())
         self.assertIn("NetworkManager inspection failed", result.stderr)
         self.assertIn("RESULT=EXIT", report)
+
+    def test_networkmanager_profile_failure_fails_closed_before_creation(self):
+        result, report = self.run_setup(MOCK_FAIL_NMCLI_PROFILE="1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.state / "bridge").exists())
+        self.assertIn("NetworkManager inspection failed", result.stderr)
+        self.assertIn("RESULT=EXIT", report)
+
+    def test_network_start_failure_rolls_back_partial_deployment(self):
+        result, report = self.run_setup(MOCK_FAIL_NETWORK_START="1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.state / "bridge").exists())
+        self.assertFalse((self.state / "network").exists())
+        self.assertIn("ROLLBACK removed_network=ovs-lab verified=yes", report)
+        self.assertIn("ROLLBACK complete success=yes", report)
+
+    def test_failed_network_removal_is_not_reported_as_success(self):
+        result, report = self.run_setup(MOCK_FAIL_NETWORK_VERIFY="1", MOCK_FAIL_POST_ROUTE="1")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("reason=undefine_not_verified", report)
+        self.assertIn("ROLLBACK complete success=no", report)
+
+    def test_sigterm_rolls_back_owned_resources(self):
+        report = self.root / "interrupt-report.txt"
+        env = os.environ.copy()
+        env.update({
+            "PATH": f"{self.bin}:{env['PATH']}",
+            "MOCK_LOG": str(self.log),
+            "MOCK_STATE": str(self.state),
+            "MOCK_TMP": str(self.work),
+            "MOCK_DELAY_AFTER_ADD": "5",
+        })
+        process = subprocess.Popen(
+            ["bash", str(SCRIPT), "--report", str(report)],
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=env,
+            start_new_session=True,
+        )
+        deadline = time.monotonic() + 3
+        while time.monotonic() < deadline and not (self.state / "bridge").exists():
+            time.sleep(0.02)
+        self.assertTrue((self.state / "bridge").exists())
+        os.killpg(process.pid, signal.SIGTERM)
+        stdout, stderr = process.communicate(timeout=5)
+        self.assertEqual(process.returncode, 143, (stdout, stderr))
+        self.assertTrue((self.state / "bridge").exists())
+        self.assertIn("reason=ownership_unverified", report.read_text())
+        self.assertIn("ROLLBACK complete success=no", report.read_text())
+
+    def test_sigterm_after_ownership_verification_rolls_back_bridge(self):
+        report = self.root / "interrupt-owned-report.txt"
+        env = os.environ.copy()
+        env.update({
+            "PATH": f"{self.bin}:{env['PATH']}",
+            "MOCK_LOG": str(self.log),
+            "MOCK_STATE": str(self.state),
+            "MOCK_TMP": str(self.work),
+            "MOCK_DELAY_AFTER_OWNERSHIP": "5",
+        })
+        process = subprocess.Popen(
+            ["bash", str(SCRIPT), "--report", str(report)],
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=env,
+            start_new_session=True,
+        )
+        deadline = time.monotonic() + 3
+        while time.monotonic() < deadline and not (self.state / "delayed").exists():
+            time.sleep(0.02)
+        self.assertTrue((self.state / "delayed").exists())
+        os.killpg(process.pid, signal.SIGTERM)
+        stdout, stderr = process.communicate(timeout=5)
+        self.assertEqual(process.returncode, 143, (stdout, stderr))
+        self.assertFalse((self.state / "bridge").exists())
+        self.assertIn("ROLLBACK removed_bridge=ovs-lab verified=yes", report.read_text())
 
     def test_existing_report_is_not_overwritten(self):
         report_path = self.root / "report.txt"

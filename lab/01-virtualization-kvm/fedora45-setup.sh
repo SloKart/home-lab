@@ -73,15 +73,42 @@ rollback() {
     report "ROLLBACK begin"
     set +e
     if (( DEFINED_NETWORK )); then
+        network_can_undefine=0
         if net_info=$(virsh -c qemu:///system net-info "$LAB_NETWORK" 2>/dev/null); then
             if grep -Eq '^Active:[[:space:]]+yes$' <<<"$net_info"; then
-                virsh -c qemu:///system net-destroy "$LAB_NETWORK" >/dev/null 2>&1 || rollback_ok=0
+                if virsh -c qemu:///system net-destroy "$LAB_NETWORK" >/dev/null 2>&1; then
+                    if net_info_after_destroy=$(virsh -c qemu:///system net-info "$LAB_NETWORK" 2>/dev/null) &&
+                       ! grep -Eq '^Active:[[:space:]]+yes$' <<<"$net_info_after_destroy"; then
+                        network_can_undefine=1
+                    else
+                        rollback_ok=0
+                        report "ROLLBACK retained_network=$LAB_NETWORK reason=destroy_not_verified"
+                    fi
+                else
+                    rollback_ok=0
+                    report "ROLLBACK retained_network=$LAB_NETWORK reason=destroy_failed"
+                fi
+            else
+                network_can_undefine=1
             fi
         else
             rollback_ok=0
             report "ROLLBACK network_state=unverified"
         fi
-        virsh -c qemu:///system net-undefine "$LAB_NETWORK" >/dev/null 2>&1 || rollback_ok=0
+        if (( network_can_undefine )); then
+            if virsh -c qemu:///system net-undefine "$LAB_NETWORK" >/dev/null 2>&1; then
+                if network_names=$(virsh -c qemu:///system net-list --all --name 2>/dev/null) &&
+                   ! grep -Fxq "$LAB_NETWORK" <<<"$network_names"; then
+                    report "ROLLBACK removed_network=$LAB_NETWORK verified=yes"
+                else
+                    rollback_ok=0
+                    report "ROLLBACK retained_network=$LAB_NETWORK reason=undefine_not_verified"
+                fi
+            else
+                rollback_ok=0
+                report "ROLLBACK retained_network=$LAB_NETWORK reason=undefine_failed"
+            fi
+        fi
     fi
     if (( CREATED_BRIDGE )); then
         if (( ! BRIDGE_OWNED )); then
