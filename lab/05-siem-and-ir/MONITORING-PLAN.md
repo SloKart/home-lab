@@ -11,6 +11,7 @@ Forwarding or a collector is live.
 | DC01 Security log | WEC/Security Onion | 4624/4625, 4740, 4720, 4724, 4725, 4728/4729, 4719, 1102 | Generate ordinary lab activity and correlate UTC timestamps |
 | WS01 Security log | WEC/Security Onion | 4624/4625, 4688, 4663, logon and policy events | Confirm the client sends only over the planned management path |
 | WS01 PowerShell Operational | WEC/Security Onion | 4104 script-block records | Run a harmless administrative command and verify the record |
+| WS01 / WS02 Sysmon Operational | WEC/Security Onion | Reviewed process, network and file telemetry | Confirm the local channel and active configuration before forwarding |
 | DC01 DNS Server log | Security Onion or local export | queries, failures and SRV discovery | Compare with `Resolve-DnsName` on WS01 |
 | FW01 filterlog | SOC01 over planned syslog path | deny/allow decisions | Validate receiver separately from packet capture |
 | SRV01 auditd/rsyslog | SOC01 over DMZ syslog path | exec, SSH, service and file events | Compare a benign command with the host log |

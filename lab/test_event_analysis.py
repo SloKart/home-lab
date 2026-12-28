@@ -28,6 +28,14 @@ class EventAnalysisTests(unittest.TestCase):
         self.assertEqual(events[0]['EventId'], '4740')
         self.assertEqual(events[-1]['EventId'], '4663')
 
+    def test_sysmon_plan_is_scoped_and_has_validation_boundary(self):
+        plan = (Path(__file__).parent / '05-siem-and-ir' / 'SYSMON-PLAN.md').read_text(encoding='utf-8')
+        self.assertIn('WS01 and WS02 only', plan)
+        self.assertIn('must not', plan)
+        self.assertIn('Microsoft-Windows-Sysmon/Operational', plan)
+        self.assertIn('Process Create', plan)
+        self.assertIn('Do not clear event logs', plan)
+
 
 if __name__ == '__main__':
     unittest.main()
